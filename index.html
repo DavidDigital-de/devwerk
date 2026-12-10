@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#6366f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DevWerk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>DevWerk – Entwicklungszentrale</title>
+<style>
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+:root{--font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--primary:#6366f1;--primary-2:#4f46e5;--teal:#009EB2;--grad:linear-gradient(135deg,#009EB2 0%,#6366f1 100%);--bg:#f5f7fb;--surface:#ffffff;--surface-2:#f0f3f9;--text:#0f172a;--muted:#64748b;--border:#e3e8f1;--danger:#e11d48;--ok:#10b981;--warn:#f59e0b;--radius:16px;--shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);--focus:0 0 0 3px rgba(99,102,241,.22)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0a0f1e;--surface:#111a2e;--surface-2:#18233d;--text:#e6eaf5;--muted:#8e9bb8;--border:#24314f;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f1e;--surface:#111a2e;--surface-2:#18233d;--text:#e6eaf5;--muted:#8e9bb8;--border:#24314f;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--primary)}
+input,textarea,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;outline:none;width:100%;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{width:auto}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:var(--focus)}
+.hidden{display:none!important}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:18px;overflow:auto;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px;cursor:pointer}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 16px rgba(99,102,241,.35);flex:none;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.04em}
+.brand b{display:block;font-size:16px;letter-spacing:-.01em;line-height:1.2}
+.brand small{font-size:10.5px;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.12em;text-transform:uppercase}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav button{display:flex;align-items:center;gap:11px;background:none;border:0;padding:9px 12px;border-radius:10px;text-align:left;color:var(--muted);font-weight:500}
+#nav button .ni{font-size:16px;width:20px;text-align:center}
+#nav button:hover{background:var(--surface-2);color:var(--text)}
+#nav button.active{background:rgba(99,102,241,.1);color:var(--primary);font-weight:600}
+#nav em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;background:var(--teal);color:#fff;border-radius:99px;padding:1px 7px}
+#nav em.red{background:var(--danger)}
+#nav em:empty{display:none}
+.nav-sep{height:1px;background:var(--border);margin:6px 8px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 6px}
+.side-foot small{color:var(--muted);font-size:11.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);font-weight:500;white-space:nowrap}
+.chip.click{cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;background:var(--muted)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.err{background:var(--danger)}.dot.run{background:var(--primary);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+main{min-width:0}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:12px 28px;padding-top:max(12px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.top .search{flex:1;max-width:520px;position:relative}
+.top .search input{padding-left:34px;border-radius:12px}
+.top .search span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.btn.burger{display:none}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:var(--surface);padding:8px 14px;border-radius:10px;font-weight:500;transition:.15s;white-space:nowrap;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.28)}
+.btn.primary:hover{color:#fff;filter:brightness(1.07)}
+.btn.ghost{background:none;border-color:transparent}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+.btn.dangerfill{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+.btn.icon{padding:8px 10px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.view{padding:24px 28px 110px;max-width:1320px;margin:0 auto;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;min-width:0}
+h1{font-size:25px;letter-spacing:-.02em;margin:0 0 4px;line-height:1.25}
+h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h3{font-size:12.5px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:6px}
+h3 .n{margin-left:auto;background:var(--surface-2);border-radius:99px;padding:0 8px;font-size:11px}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}
+.mt{margin-top:16px}.mt8{margin-top:8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.page-head{margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.page-head p{margin:0}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.kpi{padding:14px 16px;cursor:pointer}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.15}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.kpi.alert b{color:var(--danger)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--grad)}
+.stackbar{height:14px;border-radius:99px;overflow:hidden;display:flex;background:var(--surface-2)}
+.stackbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters select,.filters input{width:auto;min-width:130px;padding:7px 10px;font-size:13.5px}
+.apps-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.appcard{cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.appcard:hover{border-color:var(--primary);transform:translateY(-1px)}
+.appcard .head{display:flex;gap:12px;align-items:center}
+.av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none;letter-spacing:-.03em}
+.appcard .head b{display:block;font-size:15.5px;line-height:1.25}
+.appcard .counts{display:flex;gap:12px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.appcard .counts b{color:var(--text)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.b-idee{background:#f1f5f9;color:#64748b}.b-konzept{background:#ede9fe;color:#6d28d9}.b-prototyp{background:#e0f2fe;color:#0369a1}.b-entwicklung{background:#e0e7ff;color:#4338ca}.b-test{background:#fef3c7;color:#b45309}.b-live{background:#d1fae5;color:#047857}.b-pausiert{background:#f1f5f9;color:#475569}.b-eingestellt{background:#fee2e2;color:#b91c1c}
+.b-kritisch{background:#fee2e2;color:#b91c1c}.b-hoch{background:#ffedd5;color:#c2410c}.b-mittel{background:#fef9c3;color:#a16207}.b-niedrig{background:#f1f5f9;color:#64748b}
+.b-done{background:#d1fae5;color:#047857}.b-open{background:#e0e7ff;color:#4338ca}.b-gh{background:#0f172a;color:#fff}
+:root[data-theme="dark"] .badge:not(.b-gh){filter:saturate(.9) brightness(.92)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:600;cursor:pointer;word-break:break-word}
+.item .t:hover{color:var(--primary)}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px}
+.item .desc{color:var(--muted);font-size:13.5px;margin-top:4px;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.item .acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.item.done .t{text-decoration:line-through;color:var(--muted)}
+.stars{display:inline-flex;gap:1px;font-size:15px;line-height:1}
+.stars span{cursor:pointer;color:var(--border)}
+.stars span.on{color:#f59e0b}
+.kanban{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.kcol{background:var(--surface-2);border-radius:var(--radius);padding:12px;min-height:120px}
+.kcol h3{margin-bottom:10px}
+.kcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.kcard .t{font-weight:600;font-size:14px;cursor:pointer}
+.kcard .meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.kcard .acts{display:flex;gap:4px;margin-top:8px;justify-content:flex-end}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin:0 0 16px;scrollbar-width:none}
+.tabs button{background:none;border:0;padding:10px 12px;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.tabs button em{font-style:normal;font-size:11px;background:var(--surface-2);border-radius:99px;padding:0 6px;margin-left:4px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+.pipeline{display:flex;gap:4px;flex-wrap:wrap}
+.pipeline span{flex:1;min-width:70px;text-align:center;font-size:11.5px;padding:6px 4px;border-radius:8px;background:var(--surface-2);color:var(--muted);font-weight:500}
+.pipeline span.on{background:var(--grad);color:#fff;font-weight:600}
+.pipeline span.past{background:rgba(99,102,241,.14);color:var(--primary)}
+.commit{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.commit:last-child{border-bottom:0}
+.commit code{font-size:12px;color:var(--muted);flex:none}
+.commit .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:26px 12px;text-align:center;color:var(--muted);font-size:14px}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.pre{white-space:pre-wrap;word-break:break-word;font-size:13.5px;background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0 0;max-height:260px;overflow:auto}
+.note{background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.25);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.note.warn{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
+.note.err{background:rgba(225,29,72,.08);border-color:rgba(225,29,72,.3)}
+/* Modal */
+.modal-back{position:fixed;inset:0;background:rgba(10,15,30,.5);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 16px;overflow:auto;animation:fade .15s}
+.modal{background:var(--surface);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:100%;max-width:640px;border:1px solid var(--border)}
+.modal header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal header b{font-size:16px}
+.modal .body{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.modal .body .full{grid-column:1/-1}
+.modal footer{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--border);flex-wrap:wrap}
+.modal footer .left{margin-right:auto}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.chipsel{display:flex;flex-wrap:wrap;gap:6px}
+.chipsel label{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--border);cursor:pointer;color:var(--text);font-weight:500;margin:0}
+.chipsel input{display:none}
+.chipsel label:has(input:checked){background:rgba(99,102,241,.12);border-color:var(--primary);color:var(--primary)}
+.comments{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.comments div{background:var(--surface-2);border-radius:10px;padding:7px 10px;font-size:13px}
+.comments small{color:var(--muted);display:block;font-size:11px}
+/* Toast */
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:fade .2s;max-width:90vw}
+.toast.err{background:var(--danger)}.toast.ok{background:#047857}
+/* FAB */
+.fab{position:fixed;right:22px;bottom:22px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));width:56px;height:56px;border-radius:18px;border:0;background:var(--grad);color:#fff;font-size:28px;box-shadow:0 10px 26px rgba(99,102,241,.45);z-index:50}
+.fabmenu{position:fixed;right:22px;bottom:90px;z-index:51;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.fabmenu button{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 14px;box-shadow:var(--shadow);font-weight:500}
+.fabmenu button:hover{border-color:var(--primary);color:var(--primary)}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:30px 0 10px}
+.foot a{color:var(--muted)}
+.welcome{max-width:720px;margin:4vh auto}
+.welcome .card{padding:28px}
+.repo-row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.repo-row .n{flex:1;min-width:180px}
+.repo-row select{width:auto;min-width:170px;padding:6px 8px;font-size:13px}
+.backdrop{display:none}
+@media (max-width:1000px){.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+ .app{grid-template-columns:1fr}
+ .side{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.25);padding-top:max(18px,env(safe-area-inset-top))}
+ .side.open{transform:none}
+ .backdrop.open{display:block;position:fixed;inset:0;background:rgba(10,15,30,.4);z-index:35}
+ .btn.burger{display:inline-flex}
+ .top{padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+ .view{padding:18px 14px 120px}
+ .g2,.g3{grid-template-columns:1fr}
+ .kanban{grid-template-columns:1fr}
+ .modal .body{grid-template-columns:1fr}
+ .kv{grid-template-columns:120px 1fr}
+ .hide-sm{display:none!important}
+ .item{flex-wrap:wrap}.item .acts{width:100%;justify-content:flex-start}
+ h1{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.side,.top,.fab,.fabmenu{display:none!important}.app{display:block}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="side" id="side">
+  <div class="brand" data-act="go" data-v="dashboard"><div class="logo">DW</div><div><b>DevWerk</b><small>Entwicklungszentrale</small></div></div>
+  <nav id="nav"></nav>
+  <div class="side-foot">
+   <button class="chip click" data-act="syncNow" id="syncChip" title="Jetzt synchronisieren"><i class="dot" id="syncDot"></i><span id="syncTxt">Lokal</span></button>
+   <small id="verTxt"></small>
+  </div>
+ </aside>
+ <div class="backdrop" id="backdrop" data-act="closeSide"></div>
+ <main>
+  <div class="top">
+   <button class="btn icon ghost burger" data-act="openSide" aria-label="Menü">☰</button>
+   <div class="search"><span>⌕</span><input id="q" type="search" placeholder="Suchen in Apps, Ideen, Aufgaben, Bugs …" autocomplete="off"></div>
+   <div class="spacer"></div>
+   <button class="btn icon ghost" data-act="theme" title="Hell/Dunkel" aria-label="Hell/Dunkel">☾</button>
+  </div>
+  <div id="view"></div>
+ </main>
+</div>
+<button class="fab" data-act="fab" aria-label="Neu">＋</button>
+<div id="fabmenu" class="fabmenu hidden"></div>
+<div id="modal"></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+/* ============ Grundlagen ============ */
+const APP={name:'DevWerk',version:'1.0.0',build:1,date:'10.12.2026',schema:1};
+const K={data:'dw_data',cfg:'dw_cfg',meta:'dw_meta'};
+const COLS=['apps','ideas','tasks','bugs','releases','feedback'];
+const PLURAL={apps:'Apps',ideas:'Ideen',tasks:'Aufgaben',bugs:'Bugs',releases:'Releases',feedback:'Feedback'};
+const COLNAME={apps:'App',ideas:'Idee',tasks:'Aufgabe',bugs:'Bug',releases:'Release',feedback:'Feedback'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const now=()=>new Date().toISOString();
+const today=()=>new Date().toISOString().slice(0,10);
+const E={
+ appStatus:[['idee','Idee'],['konzept','Konzept'],['prototyp','Prototyp'],['entwicklung','Entwicklung'],['test','Test'],['live','Veröffentlicht'],['pausiert','Pausiert'],['eingestellt','Eingestellt']],
+ category:[['spiel','Spiel'],['app','App'],['software','Software'],['tool','Web-Tool']],
+ platforms:[['Android','Android'],['iOS','iOS'],['Web','Web'],['Windows','Windows'],['Linux','Linux'],['Raspberry Pi','Raspberry Pi']],
+ prio:[['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']],
+ ideaStatus:[['neu','Neu'],['bewertet','Bewertet'],['geplant','Geplant'],['umgesetzt','Umgesetzt'],['verworfen','Verworfen']],
+ ideaCat:[['funktion','Funktion'],['design','Design'],['inhalt','Inhalt'],['monetarisierung','Monetarisierung'],['technik','Technik'],['marketing','Marketing'],['neues-projekt','Neues Projekt']],
+ taskType:[['funktion','Funktion'],['verbesserung','Verbesserung'],['aufgabe','Aufgabe']],
+ taskStatus:[['offen','Offen'],['in_arbeit','In Arbeit'],['erledigt','Erledigt']],
+ severity:[['kritisch','Kritisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']],
+ bugStatus:[['neu','Neu'],['bestaetigt','Bestätigt'],['in_arbeit','In Arbeit'],['behoben','Behoben'],['geschlossen','Geschlossen']],
+ relStatus:[['geplant','Geplant'],['in_arbeit','In Arbeit'],['test','Im Test'],['veroeffentlicht','Veröffentlicht'],['abgesagt','Abgesagt']],
+ channel:[['intern','Intern'],['test','Geschlossener Test'],['beta','Offener Test / Beta'],['produktion','Produktion']],
+ fbSource:[['nutzer','Nutzer'],['tester','Tester'],['intern','Intern / Notiz'],['play','Google Play'],['appstore','App Store'],['sonstig','Sonstiges']],
+ fbStatus:[['neu','Neu'],['gesichtet','Gesichtet'],['uebernommen','Übernommen'],['archiviert','Archiviert']]
+};
+const L=(k,v)=>(E[k].find(x=>x[0]===v)||[v,v||'–'])[1];
+const STATUS_COL={idee:'#94a3b8',konzept:'#8b5cf6',prototyp:'#0ea5e9',entwicklung:'#6366f1',test:'#f59e0b',live:'#10b981',pausiert:'#64748b',eingestellt:'#e11d48'};
+const ACTIVE=['konzept','prototyp','entwicklung','test','live'];
+const BUG_OPEN=['neu','bestaetigt','in_arbeit'];
+const REL_OPEN=['geplant','in_arbeit','test'];
+const SEV_ORDER={kritisch:0,hoch:1,mittel:2,niedrig:3};
+const PRIO_ORDER={hoch:0,mittel:1,niedrig:2};
+const fmtDate=d=>{if(!d)return'';const x=new Date(d.length===10?d+'T12:00:00':d);return isNaN(x)?d:x.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})};
+function ago(d){if(!d)return'nie';const s=(Date.now()-new Date(d))/1000;if(s<60)return'gerade eben';if(s<3600)return'vor '+Math.floor(s/60)+' Min.';if(s<86400)return'vor '+Math.floor(s/3600)+' Std.';if(s<86400*30)return'vor '+Math.floor(s/86400)+' Tg.';return fmtDate(d)}
+function cmpVer(a,b){const pa=String(a||'').replace(/^v/i,'').split(/[.+-]/).map(n=>parseInt(n)||0),pb=String(b||'').replace(/^v/i,'').split(/[.+-]/).map(n=>parseInt(n)||0);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d}return 0}
+function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function initials(n){const w=String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/);return((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'')[1]||'')).toUpperCase()}
+function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h}
+const avatar=a=>`<div class="av" style="background:linear-gradient(135deg,hsl(${hue(a.name)} 70% 45%),hsl(${(hue(a.name)+40)%360} 70% 55%))">${esc(initials(a.name))}</div>`;
+
+/* ============ Daten ============ */
+let db,cfg,meta;
+const emptyDb=()=>({schema:APP.schema,apps:[],ideas:[],tasks:[],bugs:[],releases:[],feedback:[],activity:[]});
+const defCfg=()=>({accounts:[],dataRepo:'',dataPath:'devwerk-daten.json',branch:'main',autoSync:true,ghInterval:30,device:/Android|iPhone|iPad/i.test(navigator.userAgent)?'Handy':'PC',theme:''});
+function safeParse(k){try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}}
+function migrate(d){d=Object.assign(emptyDb(),d||{});for(const c of COLS.concat('activity'))if(!Array.isArray(d[c]))d[c]=[];d.schema=APP.schema;return d}
+function load(){db=migrate(safeParse(K.data));cfg=Object.assign(defCfg(),safeParse(K.cfg)||{});if(!Array.isArray(cfg.accounts))cfg.accounts=[];meta=Object.assign({ghLast:{},ghErr:{}},safeParse(K.meta)||{})}
+function persist(){try{localStorage.setItem(K.data,JSON.stringify(db))}catch(e){toast('Lokaler Speicher voll – bitte Daten exportieren','err')}}
+const saveCfg=()=>localStorage.setItem(K.cfg,JSON.stringify(cfg));
+const saveMeta=()=>localStorage.setItem(K.meta,JSON.stringify(meta));
+const live=c=>db[c].filter(x=>!x.deleted);
+const get=(c,id)=>id?db[c].find(x=>x.id===id&&!x.deleted):null;
+const appName=id=>{const a=get('apps',id);return a?a.name:''};
+function log(text,appId,type){db.activity.unshift({id:uid(),at:now(),text,appId:appId||null,type:type||'info',dev:cfg.device});if(db.activity.length>500)db.activity.length=500}
+function upsert(c,o,logText){o.updatedAt=now();if(!o.id){o.id=uid();o.createdAt=o.updatedAt}const i=db[c].findIndex(x=>x.id===o.id);if(i<0)db[c].push(o);else db[c][i]=o;if(logText)log(logText,c==='apps'?o.id:o.appId,c);return o}
+function tombstone(c,id){const i=db[c].findIndex(x=>x.id===id);if(i<0)return;const o=db[c][i];db[c][i]={id:o.id,createdAt:o.createdAt,updatedAt:now(),deleted:true,ghKey:o.ghKey}}
+function changed(){persist();meta.dirty=true;saveMeta();scheduleSync();render()}
+function mergeDb(a,b){
+ const out=emptyDb(),cut=new Date(Date.now()-90*864e5).toISOString();
+ for(const c of COLS){const m=new Map();for(const x of(b[c]||[]))if(x&&x.id)m.set(x.id,x);for(const x of(a[c]||[])){if(!x||!x.id)continue;const y=m.get(x.id);if(!y||(x.updatedAt||'')>(y.updatedAt||''))m.set(x.id,x)}
+  out[c]=[...m.values()].filter(x=>!(x.deleted&&(x.updatedAt||'')<cut)).sort((p,q)=>(p.createdAt||'').localeCompare(q.createdAt||'')||p.id.localeCompare(q.id))}
+ const am=new Map();for(const x of(b.activity||[]).concat(a.activity||[]))if(x&&x.id)am.set(x.id,x);
+ out.activity=[...am.values()].sort((p,q)=>(q.at||'').localeCompare(p.at||'')||p.id.localeCompare(q.id)).slice(0,500);
+ return out}
+
+/* ============ GitHub-API ============ */
+function acctFor(owner){const o=String(owner||'').toLowerCase();return cfg.accounts.find(a=>a.token&&String(a.owner).toLowerCase()===o)||cfg.accounts.find(a=>a.token)}
+async function gh(path,opt={}){
+ const a=opt.acct||acctFor(opt.owner);if(!a)throw Object.assign(new Error('Kein GitHub-Token hinterlegt'),{status:0});
+ const h={Authorization:'Bearer '+a.token,Accept:opt.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+ if(opt.body)h['Content-Type']='application/json';
+ let r;try{r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,cache:'no-store'})}catch(e){throw Object.assign(new Error('Keine Verbindung zu GitHub'),{status:-1})}
+ const rem=r.headers.get('x-ratelimit-remaining');if(rem!=null)meta.rate=+rem;
+ if(r.status===204)return null;
+ if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw Object.assign(new Error((m||'Fehler')+' (HTTP '+r.status+')'),{status:r.status})}
+ return opt.raw?r.text():r.json()}
+function b64enc(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
+function b64dec(x){const bin=atob(String(x).replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
+const splitRepo=r=>{const m=String(r||'').trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,'').split('/');return m.length>=2&&m[0]&&m[1]?{owner:m[0],repo:m[1],full:m[0]+'/'+m[1]}:null};
+const encPath=p=>String(p).split('/').map(encodeURIComponent).join('/');
+const hasSync=()=>!!(splitRepo(cfg.dataRepo)&&acctFor(splitRepo(cfg.dataRepo).owner));
+
+/* ============ Daten-Synchronisation (GitHub als Speicher) ============ */
+let syncing=false,syncAgain=false,syncTimer=null,syncState='lokal';
+function setSync(s,detail){syncState=s;const map={lokal:['','Nur lokal'],ok:['ok','Synchron'],pending:['warn','Änderungen ausstehend'],run:['run','Synchronisiere …'],offline:['warn','Offline – später'],err:['err','Sync-Fehler']};const[c,t]=map[s]||map.lokal;const d=$('#syncDot'),x=$('#syncTxt');if(d){d.className='dot '+c;x.textContent=t}const ch=$('#syncChip');if(ch)ch.title=detail||(meta.lastSync?'Letzter Sync: '+ago(meta.lastSync):'Jetzt synchronisieren')}
+function scheduleSync(ms){if(!hasSync()){setSync('lokal');return}setSync('pending');if(!cfg.autoSync)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),ms??2500)}
+async function pullRemote(){
+ const d=splitRepo(cfg.dataRepo);
+ try{const j=await gh(`/repos/${d.full}/contents/${encPath(cfg.dataPath)}?ref=${encodeURIComponent(cfg.branch)}`,{owner:d.owner});
+  let txt;if(j.content)txt=b64dec(j.content);else{const bl=await gh(`/repos/${d.full}/git/blobs/${j.sha}`,{owner:d.owner});txt=b64dec(bl.content)}
+  let data;try{data=JSON.parse(txt)}catch(e){throw Object.assign(new Error('Datendatei im Repo ist kein gültiges JSON'),{status:0})}
+  return{sha:j.sha,data:migrate(data)}}
+ catch(e){if(e.status===404){await gh(`/repos/${d.full}`,{owner:d.owner}).catch(x=>{throw Object.assign(new Error('Daten-Repo '+d.full+' nicht gefunden oder kein Zugriff'),{status:404})});return{sha:null,data:null}}throw e}}
+async function syncNow(manual){
+ if(!hasSync()){setSync('lokal');if(manual)toast('Bitte zuerst unter „Integrationen“ GitHub verbinden');return false}
+ if(!navigator.onLine){setSync('offline');return false}
+ if(syncing){syncAgain=true;return false}
+ syncing=true;clearTimeout(syncTimer);setSync('run');const d=splitRepo(cfg.dataRepo);let pulledChanges=false;
+ try{
+  for(let attempt=0;attempt<4;attempt++){
+   const r=await pullRemote();
+   const before=JSON.stringify(mergeDb(db,emptyDb()));
+   const merged=mergeDb(db,r.data||emptyDb());const mstr=JSON.stringify(merged);
+   if(mstr!==before)pulledChanges=true;
+   db=merged;persist();
+   if(r.data&&JSON.stringify(mergeDb(r.data,emptyDb()))===mstr){meta.sha=r.sha;break}
+   try{const res=await gh(`/repos/${d.full}/contents/${encPath(cfg.dataPath)}`,{method:'PUT',owner:d.owner,body:{message:`DevWerk-Sync (${cfg.device||'Gerät'})`,content:b64enc(JSON.stringify(merged,null,1)),branch:cfg.branch,...(r.sha?{sha:r.sha}:{})}});meta.sha=res&&res.content?res.content.sha:null;break}
+   catch(e){if((e.status===409||e.status===422)&&attempt<3)continue;throw e}}
+  meta.dirty=false;meta.lastSync=now();meta.syncError=null;saveMeta();setSync('ok');
+  if(pulledChanges&&state.view!=='integrations')render();else renderNav();
+  if(manual)toast('Synchronisiert','ok');
+  return true}
+ catch(e){meta.syncError=e.message;saveMeta();setSync(e.status===-1?'offline':'err',e.message);if(manual)toast('Sync fehlgeschlagen: '+e.message,'err');return false}
+ finally{syncing=false;if(syncAgain){syncAgain=false;scheduleSync(400)}}}
+
+/* ============ GitHub-Projekt-Abgleich ============ */
+function setIf(o,k,v){if(JSON.stringify(o[k])!==JSON.stringify(v)){o[k]=v;return true}return false}
+const VERSION_FILES=['pubspec.yaml','package.json','ProjectSettings/ProjectSettings.asset','version.json','VERSION'];
+function parseVersion(file,txt){
+ if(/pubspec\.yaml$/.test(file)){const m=txt.match(/^version:\s*["']?([0-9][^\s+#"']*)(?:\+(\d+))?/m);return m?{version:m[1],build:m[2]||''}:null}
+ if(/\.json$/.test(file)){try{const j=JSON.parse(txt);return j.version?{version:String(j.version),build:String(j.build||j.buildNumber||j.versionCode||'')}:null}catch(e){return null}}
+ if(/ProjectSettings\.asset$/.test(file)){const m=txt.match(/bundleVersion:\s*(\S+)/),b=txt.match(/AndroidBundleVersionCode:\s*(\d+)/);return m?{version:m[1],build:b?b[1]:''}:null}
+ const t=txt.trim().split(/\s+/)[0];return /^\d+\.\d+/.test(t)?{version:t,build:''}:null}
+async function ghSyncApp(app){
+ const R=splitRepo(app.repo);if(!R)return false;const o={owner:R.owner};let ch=false;
+ const info=await gh(`/repos/${R.full}`,o);
+ const branch=app.branch||info.default_branch||'main';
+ const [commits,releases,tags,pulls,issues]=await Promise.all([
+  gh(`/repos/${R.full}/commits?sha=${encodeURIComponent(branch)}&per_page=20`,o).catch(e=>e.status===409?[]:Promise.reject(e)),
+  gh(`/repos/${R.full}/releases?per_page=20`,o).catch(()=>[]),
+  gh(`/repos/${R.full}/tags?per_page=10`,o).catch(()=>[]),
+  gh(`/repos/${R.full}/pulls?state=open&per_page=50`,o).catch(()=>[]),
+  gh(`/repos/${R.full}/issues?state=all&per_page=100&sort=updated&direction=desc`,o).catch(()=>[])]);
+ let ver=null;const files=app.versionFile?[app.versionFile]:VERSION_FILES;
+ for(const f of files){try{const txt=await gh(`/repos/${R.full}/contents/${encPath(f)}?ref=${encodeURIComponent(branch)}`,{...o,raw:true});const v=parseVersion(f,txt);if(v){ver={file:f,...v};break}}catch(e){if(e.status!==404)throw e}}
+ const realIssues=(issues||[]).filter(i=>!i.pull_request);
+ const old=app.gh||{};
+ const g={full:info.full_name,url:info.html_url,private:!!info.private,branch,pushedAt:info.pushed_at,desc:info.description||'',
+  commits:(commits||[]).map(c=>({sha:c.sha.slice(0,7),msg:String(c.commit.message||'').split('\n')[0].slice(0,160),author:(c.commit.author&&c.commit.author.name)||'',date:c.commit.author&&c.commit.author.date,url:c.html_url})),
+  tags:(tags||[]).map(t=>t.name),latestRelease:null,version:ver,openIssues:realIssues.filter(i=>i.state==='open').length,openPRs:(pulls||[]).length};
+ const pub=(releases||[]).filter(r=>!r.draft);if(pub[0])g.latestRelease={tag:pub[0].tag_name,name:pub[0].name||'',date:pub[0].published_at,url:pub[0].html_url};
+ const oldShas=new Set((old.commits||[]).map(c=>c.sha));const fresh=old.commits?g.commits.filter(c=>!oldShas.has(c.sha)):[];
+ if(fresh.length)log(fresh.length===1?`Commit in ${app.name}: ${fresh[0].msg}`:`${fresh.length} neue Commits in ${app.name} – zuletzt: ${fresh[0].msg}`,app.id,'commit');
+ ch|=setIf(app,'gh',g);
+ if(ver&&app.autoVersion!==false){ch|=setIf(app,'currentVersion',ver.version);if(ver.build)ch|=setIf(app,'build',ver.build)}
+ // Releases übernehmen
+ for(const rel of(releases||[])){
+  const key='gh:'+R.full.toLowerCase()+':r'+rel.id;const any=db.releases.find(z=>z.ghKey===key);if(any&&any.deleted)continue;
+  const version=String(rel.tag_name||'').replace(/^v/i,'');
+  const f={version,name:rel.name||'',status:rel.draft?'in_arbeit':'veroeffentlicht',channel:rel.prerelease?'test':'produktion',date:(rel.published_at||rel.created_at||'').slice(0,10),url:rel.html_url,ghKey:key,source:'github'};
+  let x=any||live('releases').find(z=>z.appId===app.id&&!z.ghKey&&cmpVer(z.version,version)===0);
+  if(!x){upsert('releases',{appId:app.id,...f,changelog:rel.body||'',notes:''});if(!rel.draft)log(`Release ${app.name} v${version} von GitHub übernommen`,app.id,'release');ch=true;continue}
+  let c2=false;for(const k of Object.keys(f))c2|=setIf(x,k,f[k]);if(rel.body&&!x.changelog)c2|=setIf(x,'changelog',rel.body);
+  if(c2){if(x.status==='veroeffentlicht'&&!any){applyPublished(x);log(`Release ${app.name} v${version} veröffentlicht`,app.id,'release')}upsert('releases',x);ch=true}}
+ // Issues übernehmen
+ if(app.syncIssues){for(const iss of realIssues){
+  const labels=(iss.labels||[]).map(l=>String(l.name||l).toLowerCase());const isBug=labels.some(l=>/bug|fehler|defect|crash/.test(l));
+  const key='gh:'+R.full.toLowerCase()+':i'+iss.number;const col=db.bugs.find(z=>z.ghKey===key)?'bugs':db.tasks.find(z=>z.ghKey===key)?'tasks':(isBug?'bugs':'tasks');
+  const any=db[col].find(z=>z.ghKey===key);if(any&&any.deleted)continue;const closed=iss.state==='closed';
+  if(!any){if(closed)continue;const base={appId:app.id,title:iss.title,text:(iss.body||'').slice(0,4000),url:iss.html_url,ghKey:key,source:'github',prio:labels.some(l=>/high|hoch|urgent|wichtig/.test(l))?'hoch':'mittel'};
+   if(col==='bugs')upsert('bugs',{...base,severity:labels.some(l=>/critical|kritisch|blocker/.test(l))?'kritisch':'mittel',status:'neu'},`Bug aus GitHub-Issue #${iss.number}: ${iss.title}`);
+   else upsert('tasks',{...base,type:labels.some(l=>/enhancement|feature/.test(l))?'funktion':'aufgabe',status:'offen'},`Aufgabe aus GitHub-Issue #${iss.number}: ${iss.title}`);ch=true;continue}
+  let c2=setIf(any,'title',iss.title);
+  const done=col==='bugs'?['behoben','geschlossen']:['erledigt'];
+  if(closed&&!done.includes(any.status)){any.status=col==='bugs'?'behoben':'erledigt';any.doneAt=today();c2=true;log(`${col==='bugs'?'Bug':'Aufgabe'} erledigt (Issue #${iss.number} geschlossen): ${iss.title}`,app.id,col)}
+  if(!closed&&done.includes(any.status)){any.status=col==='bugs'?'bestaetigt':'offen';c2=true}
+  if(c2){upsert(col,any);ch=true}}}
+ if(ch)upsert('apps',app);
+ return ch}
+let ghRunning=false;
+async function ghSyncAll(manual,onlyId){
+ if(ghRunning)return;if(!cfg.accounts.some(a=>a.token)){if(manual)toast('Bitte zuerst ein GitHub-Konto verbinden');return}
+ if(!navigator.onLine){if(manual)toast('Offline');return}
+ const apps=live('apps').filter(a=>splitRepo(a.repo)&&(!onlyId||a.id===onlyId));if(!apps.length){if(manual)toast('Keine App mit verknüpftem Repository');return}
+ ghRunning=true;if(manual)toast(`GitHub-Abgleich für ${apps.length} Projekt(e) …`);let changedAny=false,errs=0;
+ for(const a of apps){try{if(await ghSyncApp(a))changedAny=true;meta.ghErr[a.id]=null;meta.ghLast[a.id]=now()}catch(e){errs++;meta.ghErr[a.id]=e.message}}
+ if(!onlyId)meta.lastGhSync=now();saveMeta();ghRunning=false;
+ if(changedAny)changed();else render();
+ if(manual)toast(errs?`GitHub-Abgleich mit ${errs} Fehler(n) – Details unter Integrationen`:'GitHub-Abgleich abgeschlossen',errs?'err':'ok')}
+function ghAutoCheck(){if(!cfg.accounts.some(a=>a.token)||document.hidden)return;const last=meta.lastGhSync?new Date(meta.lastGhSync):0;if(!last||Date.now()-last>(cfg.ghInterval||30)*60000)ghSyncAll(false)}
+
+/* ============ Startbestand ============ */
+function seed(){
+ const S=(id,name,category,status,platforms,repo,description,extra)=>({id:'seed-'+id,name,category,status,platforms,repo:repo||'',description,progress:0,currentVersion:'',build:'',tech:'',targetGroup:'',autoVersion:true,syncIssues:false,links:[],docs:'',notes:'Startbestand vom 10.12.2026 – Angaben bitte prüfen.',...(extra||{})});
+ const apps=[
+  S('kippwerk','KIPPWERK','spiel','test',['Android','iOS','Web'],'DavidDigital-de/kippwerk','Puzzle-Spiel mit Level-Modus (Welten/Etappen), Endlos-Modus und Tagesspiel; Bestenlisten über Google Play Games.',{tech:'Play Games, AdMob',store:'de.daviddigital.kippwerk'}),
+  S('flumm','FLUMM','spiel','test',['Android','iOS'],'DavidDigital-de/Flumm','Hüpfball-Tamagotchi mit Abenteuer, Endlos, Tageslauf und Duellen.',{tech:'Firebase, Play Games, AdMob',currentVersion:'0.32.1'}),
+  S('pfandwerk','PFANDWERK','spiel','entwicklung',['Android','iOS'],'DavidDigital-de/pfandwerk','Vom Obdachlosen zum Millionär per Pfandflaschen – Lebenssimulation als Einstieg, Tycoon als großes Ziel.'),
+  S('drehwerk','DREHWERK','spiel','entwicklung',['Android','iOS','Web'],'Benlukan/drehwerk','Rätselspiel aus Sudoku und Zauberwürfel; Design und Menüführung angelehnt an KIPPWERK.'),
+  S('flutwerk','FLUTWERK','spiel','prototyp',['Android','iOS'],'','Flood-It neu interpretiert – Startpunkt frei wählbar, Farbwahl durch Antippen eines Feldes.'),
+  S('stallwerk','STALLWERK','spiel','prototyp',['Android','iOS'],'','Pferde-Merge-Spiel mit Stall, Pflege, Einkleiden und täglicher Challenge; Zielgruppe ab 12.'),
+  S('sortwerk','SORTWERK','spiel','entwicklung',['Android','iOS'],'','Sortier-Werkstatt – Spielesammlung mit Sortierpuzzles und gestaltbarer Werkstatt (Holz/Papier-Look).',{currentVersion:'0.10.0',build:'12'}),
+  S('districtboss','DISTRICT BOSS','spiel','konzept',['Android','iOS'],'','Business-Tycoon: von der Bar zum Unterhaltungsimperium; humorvoll, 3D-isometrisch.',{tech:'Unity, Blender'}),
+  S('afterhours','AFTER HOURS','spiel','konzept',['Android','iOS'],'','Comedy-Point-and-Click-Adventure (Ziel USK 12), Cartoon-3D.',{tech:'Unity, Blender'}),
+  S('wendlandtreff','WendlandTreff','app','entwicklung',['Android','iOS'],'DavidDigital-de/WendlandTreff','Veranstaltungs-App für die Region als Ersatz für die Telegram-Gruppe WendlandSpirit.',{tech:'Flutter'}),
+  S('fahrwerk','FAHRWERK','app','konzept',['Android'],'','Navigations-App ähnlich Google Maps mit optionaler Blitzerwarnung.'),
+  S('rewerk','Re:Werk','app','prototyp',['Android','iOS'],'','Reparatur-Nachschlagewerk mit Anleitungen, Erklärvideos und Diagnose-Entscheidungsbaum.',{tech:'Flutter'}),
+  S('keramik','Keramik-Mischrechner','tool','konzept',['Web','Android'],'','Rechner für Keramikpulver/Gips und Wasser; soll zur Android-App werden.'),
+  S('cardcollection','Card Collection','app','live',['Android'],'Benlukan/Card-Collection','Sammlungs- und Wert-App für Sammelkarten (Pro + Free-Versionen).',{currentVersion:'1.0'}),
+  S('feldwerk','FELDWERK','software','konzept',['Web','Android'],'','Warenwirtschaft für Gemüsebaubetriebe mit Kundenportal; erster Kunde „Atem der Erde“.'),
+  S('kontorwerk','KONTORWERK','software','entwicklung',['Android','Windows','Web'],'Benlukan/KONTORWERK','Modulares ERP für Selbstständige (Nachfolger von WAWIWERK).'),
+  S('wawiwerk','WAWIWERK','app','eingestellt',['Android'],'Benlukan/Wawiwerk','Produkte, Lager und Verkauf – abgelöst durch KONTORWERK.'),
+  S('bobpy','BOBPY','software','entwicklung',['Windows','Raspberry Pi','Android'],'benlukan/bobpy','Algorithmischer Swing-Trading-Bot (Alpaca Paper Trading) mit Steuer-App.',{tech:'Python'}),
+  S('devwerk','DevWerk','software','entwicklung',['Web','Android','Windows'],'','Diese Entwicklungszentrale.',{currentVersion:'1.0.0',build:'1',autoVersion:false})];
+ const t=now();for(const a of apps){a.createdAt=t;a.updatedAt=t}
+ const I=(id,appId,title,category)=>({id:'seed-i-'+id,appId:appId?'seed-'+appId:null,title,text:'',category:category||'funktion',prio:'mittel',rating:0,status:'neu',comments:[],createdAt:t,updatedAt:t});
+ const ideas=[I('k1','kippwerk','Etappen-Karte als Pfad'),I('k2','kippwerk','Täglicher Login-Bonus'),I('k3','kippwerk','Persönliches Profil'),I('k4','kippwerk','KIPPWERK 2.0: Hauptmenü-Umbau, schwerere Hindernis-Felder','design'),
+  I('f1','flumm','Wind (Windstärke, Windrichtung)'),I('f2','flumm','Neue Maskottchen als echte Tiere','inhalt'),I('f3','flumm','Neue Häuser (Zelt, Burg, Jurte)','inhalt'),
+  I('p1','pfandwerk','Neue Orte, Freunde, Crews, Crew-Rangliste','inhalt'),I('g1',null,'Hinweis, wenn man Platz 1 / Top 3 / Top 10 verliert – für alle Spiele')];
+ return{apps,ideas}}
+function loadSeed(){window.scrollTo(0,0);const s=seed();const n=mergeDb({...emptyDb(),...s},emptyDb());db=mergeDb(db,n);log('Startbestand geladen ('+s.apps.length+' Projekte)',null,'info');meta.init=true;saveMeta();changed();toast('Startbestand geladen','ok')}
+
+/* ============ UI-Helfer ============ */
+function toast(t,kind){const d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),kind==='err'?6000:2800)}
+const badge=(k,v,cls)=>`<span class="badge ${cls||'b-'+v}">${esc(L(k,v))}</span>`;
+const appChip=id=>{if(!id)return'<span class="chip">Global</span>';const a=get('apps',id);return a?`<span class="chip click" data-act="openApp" data-id="${a.id}">${esc(a.name)}</span>`:'<span class="chip">–</span>'};
+const stars=(id,v,col)=>`<span class="stars">${[1,2,3,4,5].map(i=>`<span class="${i<=(v||0)?'on':''}" data-act="rate" data-col="${col||'ideas'}" data-id="${id}" data-v="${i}">★</span>`).join('')}</span>`;
+const opts=(arr,sel,empty)=>(empty!=null?`<option value="">${esc(empty)}</option>`:'')+arr.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(sel??'')?' selected':''}>${esc(l)}</option>`).join('');
+const appOpts=(sel,empty)=>opts(live('apps').sort((a,b)=>a.name.localeCompare(b.name,'de')).map(a=>[a.id,a.name]),sel,empty);
+const emptyBox=(t,s)=>`<div class="empty"><b>${esc(t)}</b>${s?esc(s):''}</div>`;
+const relLabel=r=>{const a=get('apps',r.appId);return(a?a.name+' ':'')+'v'+r.version};
+function relOptsFor(appId,sel){return opts(live('releases').filter(r=>r.appId===appId&&(REL_OPEN.includes(r.status)||r.id===sel)).sort((a,b)=>cmpVer(a.version,b.version)).map(r=>[r.id,'v'+r.version+(r.date?' ('+fmtDate(r.date)+')':'')]),sel,'— kein Release —')}
+
+/* ============ Formulare ============ */
+const FORMS={
+ apps:[{k:'name',l:'Name',req:1},{k:'category',l:'Kategorie',t:'select',o:'category'},{k:'status',l:'Status',t:'select',o:'appStatus'},{k:'progress',l:'Fortschritt (%)',t:'number',min:0,max:100},
+  {k:'description',l:'Beschreibung',t:'textarea',full:1},{k:'targetGroup',l:'Zielgruppe'},{k:'tech',l:'Technologien',ph:'z. B. Flutter, Firebase'},{k:'platforms',l:'Plattformen',t:'chips',o:'platforms',full:1},
+  {k:'repo',l:'GitHub-Repository',ph:'Besitzer/Repo',hint:'z. B. DavidDigital-de/kippwerk'},{k:'branch',l:'Branch',ph:'Standard-Branch'},
+  {k:'currentVersion',l:'Aktuelle Version'},{k:'build',l:'Build'},{k:'store',l:'Store-ID / Paketname'},{k:'versionFile',l:'Versionsdatei im Repo',ph:'automatisch',hint:'pubspec.yaml, package.json, Unity …'},
+  {k:'autoVersion',l:'Version automatisch aus GitHub übernehmen',t:'check'},{k:'syncIssues',l:'GitHub-Issues als Bugs/Aufgaben übernehmen',t:'check'},
+  {k:'linksText',l:'Dokumentation & Links',t:'textarea',full:1,ph:'Eine Zeile je Link: Bezeichnung | https://…',hint:'GDD, Screenshots-Ordner, Play Console, Datenschutz …'},
+  {k:'docs',l:'Notizen / Dokumentation',t:'textarea',full:1},{k:'notes',l:'Interne Notiz',t:'textarea',full:1}],
+ ideas:[{k:'title',l:'Idee',req:1,full:1},{k:'appId',l:'App',t:'app',empty:'— Global (alle / neues Projekt) —'},{k:'category',l:'Kategorie',t:'select',o:'ideaCat'},{k:'prio',l:'Priorität',t:'select',o:'prio'},{k:'status',l:'Status',t:'select',o:'ideaStatus'},{k:'rating',l:'Bewertung',t:'stars'},{k:'text',l:'Beschreibung',t:'textarea',full:1}],
+ tasks:[{k:'title',l:'Aufgabe',req:1,full:1},{k:'appId',l:'App',t:'app',empty:'— ohne App —'},{k:'type',l:'Art',t:'select',o:'taskType'},{k:'prio',l:'Priorität',t:'select',o:'prio'},{k:'status',l:'Status',t:'select',o:'taskStatus'},{k:'releaseId',l:'Geplant für Release',t:'release'},{k:'due',l:'Fällig',t:'date'},{k:'text',l:'Beschreibung',t:'textarea',full:1}],
+ bugs:[{k:'title',l:'Fehler',req:1,full:1},{k:'appId',l:'App',t:'app',req:1},{k:'severity',l:'Schweregrad',t:'select',o:'severity'},{k:'prio',l:'Priorität',t:'select',o:'prio'},{k:'status',l:'Status',t:'select',o:'bugStatus'},{k:'releaseId',l:'Behoben in Release',t:'release'},{k:'version',l:'Gefunden in Version'},{k:'device',l:'Gerät / System'},{k:'text',l:'Beschreibung / Schritte zum Nachstellen',t:'textarea',full:1}],
+ releases:[{k:'appId',l:'App',t:'app',req:1},{k:'version',l:'Version',req:1,ph:'z. B. 1.3.0'},{k:'build',l:'Build'},{k:'status',l:'Status',t:'select',o:'relStatus'},{k:'date',l:'Termin / Datum',t:'date'},{k:'channel',l:'Kanal',t:'select',o:'channel'},{k:'name',l:'Titel / Meilenstein',full:1,ph:'z. B. Öffentlicher Start im Play Store'},{k:'changelog',l:'Changelog',t:'textarea',full:1},{k:'notes',l:'Notizen',t:'textarea',full:1}],
+ feedback:[{k:'text',l:'Feedback',t:'textarea',req:1,full:1},{k:'appId',l:'App',t:'app',empty:'— allgemein —'},{k:'source',l:'Quelle',t:'select',o:'fbSource'},{k:'author',l:'Von'},{k:'rating',l:'Bewertung',t:'stars'},{k:'status',l:'Status',t:'select',o:'fbStatus'},{k:'version',l:'App-Version'}]};
+const DEFAULTS={apps:{category:'app',status:'idee',progress:0,platforms:['Android'],autoVersion:true,syncIssues:false},ideas:{category:'funktion',prio:'mittel',status:'neu',rating:0,comments:[]},tasks:{type:'aufgabe',prio:'mittel',status:'offen'},bugs:{severity:'mittel',prio:'mittel',status:'neu'},releases:{status:'geplant',channel:'produktion'},feedback:{source:'nutzer',status:'neu',rating:0}};
+let formCtx=null;
+function fieldHtml(f,v,data){
+ const id='f_'+f.k;let inp;
+ switch(f.t){
+  case'textarea':inp=`<textarea id="${id}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;break;
+  case'select':inp=`<select id="${id}">${opts(E[f.o],v)}</select>`;break;
+  case'app':inp=`<select id="${id}" data-chg="formApp">${appOpts(v,f.req?null:(f.empty||'—'))}</select>`;break;
+  case'release':inp=`<select id="${id}">${relOptsFor(data.appId,v)}</select>`;break;
+  case'number':inp=`<input id="${id}" type="number" min="${f.min??''}" max="${f.max??''}" value="${esc(v)}">`;break;
+  case'date':inp=`<input id="${id}" type="date" value="${esc(v)}">`;break;
+  case'chips':inp=`<div class="chipsel" id="${id}">${E[f.o].map(([x,l])=>`<label><input type="checkbox" value="${esc(x)}"${(v||[]).includes(x)?' checked':''}>${esc(l)}</label>`).join('')}</div>`;break;
+  case'check':return`<div class="field full"><label style="display:flex;gap:8px;align-items:center;color:var(--text);font-weight:500"><input id="${id}" type="checkbox"${v?' checked':''}> ${esc(f.l)}</label></div>`;
+  case'stars':inp=`<div id="${id}" data-v="${v||0}" class="stars" style="font-size:22px">${[1,2,3,4,5].map(i=>`<span class="${i<=(v||0)?'on':''}" data-act="formStar" data-v="${i}">★</span>`).join('')}</div>`;break;
+  default:inp=`<input id="${id}" value="${esc(v)}" placeholder="${esc(f.ph||'')}">`}
+ return`<div class="field${f.full?' full':''}"><label for="${id}">${esc(f.l)}${f.req?' *':''}</label>${inp}${f.hint?`<div class="hint">${esc(f.hint)}</div>`:''}</div>`}
+function openForm(col,id,preset,after){
+ const ex=id?get(col,id):null;const data=Object.assign({},DEFAULTS[col],ex||{},preset||{});
+ if(FORMS[col].some(f=>f.t==='app'&&f.req)&&!get('apps',data.appId)){const f0=live('apps').sort((a,b)=>a.name.localeCompare(b.name,'de'))[0];data.appId=f0?f0.id:null}
+ if(col==='apps')data.linksText=(data.links||[]).map(l=>l.label+' | '+l.url).join('\n');
+ formCtx={col,id:ex?ex.id:null,after};
+ modal(ex?COLNAME[col]+' bearbeiten':newTitle(col),
+  FORMS[col].map(f=>fieldHtml(f,data[f.k]??'',data)).join(''),
+  `${ex?`<button class="btn danger left" data-act="formDelete">Löschen</button>`:''}<button class="btn" data-act="closeModal">Abbrechen</button><button class="btn primary" data-act="formSave">Speichern</button>`);
+ setTimeout(()=>{const f=$('#modal input:not([type=checkbox]),#modal textarea');if(f&&!ex)f.focus()},50)}
+function newTitle(col){return{apps:'Neue App',ideas:'Neue Idee',tasks:'Neue Aufgabe',bugs:'Neuer Bug',releases:'Neues Release',feedback:'Neues Feedback'}[col]}
+function readForm(){
+ const{col}=formCtx;const out={};
+ for(const f of FORMS[col]){const el=$('#f_'+f.k);if(!el)continue;
+  if(f.t==='chips')out[f.k]=[...el.querySelectorAll('input:checked')].map(i=>i.value);
+  else if(f.t==='check')out[f.k]=el.checked;
+  else if(f.t==='stars')out[f.k]=+el.dataset.v||0;
+  else if(f.t==='number')out[f.k]=el.value===''?0:Math.max(+(f.min??-1e9),Math.min(+(f.max??1e9),+el.value));
+  else if(f.t==='app'||f.t==='release')out[f.k]=el.value||null;
+  else out[f.k]=el.value.trim();
+  if(f.req&&(out[f.k]==null||out[f.k]==='')){el.focus();toast(f.l+' ist ein Pflichtfeld','err');return null}}
+ if(col==='apps'){out.links=String(out.linksText||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split('|');return p.length>1?{label:p[0].trim(),url:p.slice(1).join('|').trim()}:{label:l.replace(/^https?:\/\//,''),url:l}});delete out.linksText;
+  const R=splitRepo(out.repo);out.repo=R?R.full:out.repo}
+ if(col==='releases')out.version=String(out.version).replace(/^v/i,'');
+ return out}
+function saveForm(){
+ const v=readForm();if(!v)return;const{col,id,after}=formCtx;const ex=id?get(col,id):null;
+ const o=Object.assign({},DEFAULTS[col],ex||{},v);
+ const doneSt={tasks:'erledigt',bugs:'behoben'}[col];
+ if(doneSt&&ex&&ex.status!==o.status&&(o.status===doneSt||o.status==='geschlossen'))o.doneAt=today();
+ let txt=null;const an=appName(o.appId);
+ if(!ex)txt={apps:`Neue App angelegt: ${o.name}`,ideas:`Neue Idee${an?' für '+an:''}: ${o.title}`,tasks:`Neue Aufgabe${an?' ('+an+')':''}: ${o.title}`,bugs:`Neuer Bug in ${an}: ${o.title}`,releases:`Release geplant: ${an} v${o.version}`,feedback:`Neues Feedback${an?' zu '+an:''}`}[col];
+ else if(col==='apps'&&ex.status!==o.status)txt=`${o.name}: Status ${L('appStatus',ex.status)} → ${L('appStatus',o.status)}`;
+ else if(col==='releases'&&ex.status!==o.status)txt=`Release ${an} v${o.version}: ${L('relStatus',o.status)}`;
+ else if((col==='tasks'||col==='bugs')&&ex.status!==o.status)txt=`${COLNAME[col]} ${L(col==='tasks'?'taskStatus':'bugStatus',o.status)}: ${o.title}`;
+ const saved=upsert(col,o,txt);
+ if(col==='releases'&&o.status==='veroeffentlicht'&&(!ex||ex.status!=='veroeffentlicht'))applyPublished(saved);
+ closeModal();if(after)after(saved);changed();
+ if(col==='apps'&&!ex){go('app',saved.id)}}
+function applyPublished(r){const a=get('apps',r.appId);if(!a)return;if(!r.date)r.date=today();let c=false;
+ if(!a.currentVersion||cmpVer(r.version,a.currentVersion)>0){a.currentVersion=r.version;a.build=r.build||'';c=true}
+ if(['test','entwicklung','prototyp'].includes(a.status)&&r.channel==='produktion'){log(`${a.name}: Status ${L('appStatus',a.status)} → Veröffentlicht`,a.id,'apps');a.status='live';c=true}
+ if(c)upsert('apps',a)}
+function deleteFromForm(){const{col,id}=formCtx;const o=get(col,id);if(!o)return;
+ confirmBox(`${COLNAME[col]} „${o.name||o.title||o.version||'Eintrag'}“ wirklich löschen?`+(col==='apps'?' Zugeordnete Ideen, Aufgaben, Bugs, Releases und Feedback bleiben erhalten, verlieren aber die Zuordnung.':''),()=>{tombstone(col,id);log(`${COLNAME[col]} gelöscht: ${o.name||o.title||'v'+o.version}`,col==='apps'?null:o.appId,col);closeModal();if(col==='apps')go('apps');changed()})}
+
+/* ============ Modal ============ */
+function modal(title,body,foot,wide){$('#modal').innerHTML=`<div class="modal-back" data-act="backClose"><div class="modal" style="${wide?'max-width:860px':''}" role="dialog" aria-modal="true"><header><b>${esc(title)}</b><button class="btn icon ghost" data-act="closeModal" aria-label="Schließen">✕</button></header><div class="body">${body}</div>${foot?`<footer>${foot}</footer>`:''}</div></div>`}
+function closeModal(){$('#modal').innerHTML='';formCtx=null;confirmCb=null}
+let confirmCb=null;
+function confirmBox(text,cb,okLabel){confirmCb=cb;modal('Bitte bestätigen',`<div class="full">${esc(text)}</div>`,`<button class="btn" data-act="closeModal">Abbrechen</button><button class="btn dangerfill" data-act="confirmOk">${esc(okLabel||'Löschen')}</button>`)}
+
+/* ============ Routing ============ */
+const state={view:'dashboard',id:null,tab:'overview',q:'',f:{}};
+function go(view,id,tab){state.view=view;state.id=id||null;state.tab=tab||'overview';const h='#/'+view+(id?'/'+id:'')+(tab&&tab!=='overview'?'/'+tab:'');if(location.hash!==h)history.pushState(null,'',h);closeSide();render();window.scrollTo(0,0)}
+function readHash(){const p=location.hash.replace(/^#\/?/,'').split('/');state.view=p[0]||'dashboard';state.id=p[1]||null;state.tab=p[2]||'overview'}
+function closeSide(){$('#side').classList.remove('open');$('#backdrop').classList.remove('open')}
+
+/* ============ Ansichten ============ */
+const NAV=[['dashboard','◫','Dashboard'],['apps','▦','Meine Apps'],['ideas','✦','Ideenpool'],['tasks','☑','Aufgaben'],['bugs','⚑','Bugs'],['releases','⬆','Releases'],['feedback','✉','Feedback'],['-'],['integrations','⇄','Integrationen'],['activity','↻','Aktivitäten'],['settings','⚙','Daten & Einstellungen'],['help','?','Hilfe']];
+function renderNav(){
+ const c={apps:live('apps').filter(a=>ACTIVE.includes(a.status)).length,ideas:live('ideas').filter(i=>i.status==='neu').length,tasks:live('tasks').filter(t=>t.status!=='erledigt').length,bugs:live('bugs').filter(b=>BUG_OPEN.includes(b.status)).length,feedback:live('feedback').filter(f=>f.status==='neu').length,releases:live('releases').filter(r=>REL_OPEN.includes(r.status)).length};
+ const cur=state.view==='app'?'apps':state.view;
+ $('#nav').innerHTML=NAV.map(n=>n[0]==='-'?'<div class="nav-sep"></div>':`<button class="${cur===n[0]?'active':''}" data-act="go" data-v="${n[0]}"><span class="ni">${n[1]}</span>${n[2]}<em class="${n[0]==='bugs'&&live('bugs').some(b=>b.severity==='kritisch'&&BUG_OPEN.includes(b.status))?'red':''}">${c[n[0]]||''}</em></button>`).join('')}
+function render(){
+ if(!db)return;renderNav();
+ $('#verTxt').innerHTML=`v${APP.version} · Build ${APP.build}<br>ein Tool von david.digital`;
+ const v=VIEWS[state.view]||VIEWS.dashboard;
+ const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.keep;const pos=keep?document.activeElement.selectionStart:null;
+ $('#view').innerHTML=`<div class="view">${v()}<div class="foot">DevWerk v${APP.version} (Build ${APP.build}) · ein Tool von <a href="https://www.etsy.com/shop/DavidDigitalDE" target="_blank" rel="noopener">david.digital</a></div></div>`;
+ if(keep){const el=document.querySelector(`[data-keep="${keep}"]`);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
+ if(!hasSync())setSync('lokal');else if(!syncing)setSync(meta.dirty?'pending':meta.syncError?'err':'ok',meta.syncError)}
+const ff=(view,k,def)=>((state.f[view]||{})[k]??def);
+function filterBar(view,items){return`<div class="filters">${items.map(([k,label,arr,def])=>`<select data-chg="filter" data-view="${view}" data-k="${k}" aria-label="${esc(label)}">${arr.map(([v,l])=>`<option value="${esc(v)}"${String(ff(view,k,def))===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`).join('')}</div>`}
+const appFilterOpts=(global)=>[['','Alle Apps'],...(global?[['__g','Nur global']]:[]),...live('apps').sort((a,b)=>a.name.localeCompare(b.name,'de')).map(a=>[a.id,a.name])];
+const byApp=(x,v)=>!v||(v==='__g'?!x.appId:x.appId===v);
+
+const VIEWS={
+ welcome(){return`<div class="welcome"><div class="card"><div class="row" style="gap:14px"><div class="logo" style="width:54px;height:54px;font-size:20px">DW</div><div><h1>Willkommen bei DevWerk</h1><p class="muted" style="margin:0">Deine Entwicklungszentrale für alle Apps und Spiele.</p></div></div>
+  <p class="mt">DevWerk speichert alles lokal auf dem Gerät und synchronisiert es über ein <b>privates GitHub-Repository</b> zwischen Handy und PC. Zusätzlich liest DevWerk deine Projekt-Repos aus: Commits, Versionen, Releases und auf Wunsch Issues.</p>
+  <div class="grid g3 mt">
+   <button class="card" style="text-align:left;cursor:pointer" data-act="go" data-v="integrations"><b>1 · GitHub verbinden</b><p class="muted small" style="margin:6px 0 0">Gibt es schon Daten im Repo, werden sie geladen. Empfohlen auf jedem Gerät.</p></button>
+   <button class="card" style="text-align:left;cursor:pointer" data-act="seed"><b>Startbestand laden</b><p class="muted small" style="margin:6px 0 0">19 bekannte Projekte inkl. Repos und ersten Ideen. Doppeltes Laden auf mehreren Geräten ist unkritisch.</p></button>
+   <button class="card" style="text-align:left;cursor:pointer" data-act="startEmpty"><b>Leer starten</b><p class="muted small" style="margin:6px 0 0">Projekte selbst anlegen oder aus GitHub-Repos übernehmen.</p></button>
+  </div></div></div>`},
+ dashboard(){
+  if(!live('apps').length&&!meta.init)return VIEWS.welcome();
+  const apps=live('apps'),bugs=live('bugs').filter(b=>BUG_OPEN.includes(b.status)),crit=bugs.filter(b=>b.severity==='kritisch'),tasks=live('tasks').filter(t=>t.status!=='erledigt'),ideas=live('ideas').filter(i=>i.status==='neu'),fb=live('feedback').filter(f=>f.status==='neu');
+  const rels=live('releases').filter(r=>REL_OPEN.includes(r.status)).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const k=(v,label,target,alert)=>`<div class="card kpi${alert?' alert':''}" data-act="go" data-v="${target}"><b>${v}</b><span>${label}</span></div>`;
+  const total=apps.length||1;const groups=E.appStatus.map(([s,l])=>[s,l,apps.filter(a=>a.status===s).length]).filter(g=>g[2]);
+  const commits=[];for(const a of apps)for(const c of((a.gh&&a.gh.commits)||[]).slice(0,5))commits.push({...c,app:a});commits.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const recent=apps.map(a=>({a,t:[a.updatedAt,a.gh&&a.gh.pushedAt].filter(Boolean).sort().pop()})).sort((x,y)=>(y.t||'').localeCompare(x.t||'')).slice(0,6);
+  return`<div class="page-head"><div><h1>Dashboard</h1><p class="muted">${apps.length} Projekte · ${apps.filter(a=>a.category==='spiel').length} Spiele · ${apps.filter(a=>a.category!=='spiel').length} Apps & Software</p></div><div class="row"><button class="btn" data-act="ghAll">⇄ GitHub abrufen</button><button class="btn primary" data-act="new" data-col="apps">＋ App</button></div></div>
+  <div class="kpis">${k(apps.filter(a=>ACTIVE.includes(a.status)).length,'Aktive Projekte','apps')}${k(apps.filter(a=>a.status==='pausiert').length,'Pausiert','apps')}${k(apps.filter(a=>a.status==='live').length,'Veröffentlicht','apps')}${k(bugs.length,'Offene Bugs'+(crit.length?' ('+crit.length+' kritisch)':''),'bugs',crit.length)}${k(tasks.length,'Offene Aufgaben','tasks')}${k(rels.length,'Geplante Releases','releases')}${k(ideas.length,'Neue Ideen','ideas')}${k(fb.length,'Neues Feedback','feedback')}</div>
+  <div class="card mt"><h3>Portfolio nach Status</h3><div class="stackbar">${groups.map(g=>`<i style="width:${g[2]/total*100}%;background:${STATUS_COL[g[0]]}" title="${esc(g[1])}: ${g[2]}"></i>`).join('')}</div><div class="legend">${groups.map(g=>`<span><i style="background:${STATUS_COL[g[0]]}"></i>${esc(g[1])} ${g[2]}</span>`).join('')}</div></div>
+  <div class="grid g2 mt">
+   <div class="card"><h3>Anstehende Releases<span class="n">${rels.length}</span></h3>${rels.length?`<div class="list">${rels.slice(0,6).map(relRow).join('')}</div>`:emptyBox('Keine geplanten Releases')}</div>
+   <div class="card"><h3>Dringende Bugs<span class="n">${bugs.length}</span></h3>${bugs.length?`<div class="list">${bugs.sort(sortBugs).slice(0,6).map(r=>bugRow(r,true)).join('')}</div>`:emptyBox('Keine offenen Bugs','Sehr gut!')}</div>
+   <div class="card"><h3>Letzte Commits</h3>${commits.length?commits.slice(0,8).map(c=>`<div class="commit"><code>${esc(c.sha)}</code><span class="m" title="${esc(c.msg)}"><b class="small">${esc(c.app.name)}</b> · ${esc(c.msg)}</span><span class="muted tiny">${ago(c.date)}</span></div>`).join(''):emptyBox('Noch keine Commits abgerufen','Repos unter „Integrationen“ verknüpfen.')}</div>
+   <div class="card"><h3>Zuletzt aktiv</h3><div class="list">${recent.map(({a,t})=>`<div class="item"><div class="main"><div class="t" data-act="openApp" data-id="${a.id}">${esc(a.name)}</div><div class="meta">${badge('appStatus',a.status)}${a.currentVersion?`<span class="chip">v${esc(a.currentVersion)}</span>`:''}<span class="muted tiny">${ago(t)}</span></div></div></div>`).join('')||emptyBox('Noch keine Projekte')}</div></div>
+   <div class="card"><h3>Neues Feedback<span class="n">${fb.length}</span></h3>${fb.length?`<div class="list">${fb.slice(-5).reverse().map(fbRow).join('')}</div>`:emptyBox('Kein neues Feedback')}</div>
+   <div class="card"><h3>Neue Ideen<span class="n">${ideas.length}</span></h3>${ideas.length?`<div class="list">${ideas.slice(-5).reverse().map(ideaRow).join('')}</div>`:emptyBox('Keine neuen Ideen')}</div>
+  </div>`},
+ apps(){
+  const q=ff('apps','cat',''),st=ff('apps','st','laufend'),so=ff('apps','sort','activity');
+  let list=live('apps').filter(a=>(!q||a.category===q)&&(st==='alle'||(st==='laufend'?!['pausiert','eingestellt'].includes(a.status):a.status===st)));
+  const act=a=>[a.updatedAt,a.gh&&a.gh.pushedAt].filter(Boolean).sort().pop()||'';
+  list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name,'de'):so==='status'?(a,b)=>E.appStatus.findIndex(x=>x[0]===a.status)-E.appStatus.findIndex(x=>x[0]===b.status)||a.name.localeCompare(b.name,'de'):(a,b)=>act(b).localeCompare(act(a)));
+  return`<div class="page-head"><div><h1>Meine Apps</h1><p class="muted">${list.length} von ${live('apps').length} Projekten</p></div><div class="row"><button class="btn" data-act="go" data-v="integrations">Aus GitHub übernehmen</button><button class="btn primary" data-act="new" data-col="apps">＋ App</button></div></div>
+  ${filterBar('apps',[['cat','Kategorie',[['','Alle Kategorien'],...E.category],''],['st','Status',[['laufend','Laufende'],['alle','Alle Status'],...E.appStatus],'laufend'],['sort','Sortierung',[['activity','Zuletzt aktiv'],['name','Name'],['status','Status']],'activity']])}
+  ${list.length?`<div class="apps-grid">${list.map(appCard).join('')}</div>`:emptyBox('Keine Projekte gefunden','Filter ändern oder neue App anlegen.')}`},
+ app(){
+  const a=get('apps',state.id);if(!a)return emptyBox('Projekt nicht gefunden');
+  const c={ideas:live('ideas').filter(x=>x.appId===a.id),tasks:live('tasks').filter(x=>x.appId===a.id),bugs:live('bugs').filter(x=>x.appId===a.id),releases:live('releases').filter(x=>x.appId===a.id),feedback:live('feedback').filter(x=>x.appId===a.id)};
+  const T=[['overview','Übersicht'],['ideas','Ideen',c.ideas.filter(i=>!['umgesetzt','verworfen'].includes(i.status)).length],['tasks','Aufgaben',c.tasks.filter(t=>t.status!=='erledigt').length],['bugs','Bugs',c.bugs.filter(b=>BUG_OPEN.includes(b.status)).length],['releases','Releases',c.releases.length],['feedback','Feedback',c.feedback.filter(f=>f.status==='neu').length],['github','GitHub'],['docs','Dokumentation'],['history','Verlauf']];
+  const tab=state.tab||'overview';let body='';
+  const addBtn=col=>`<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn primary sm" data-act="new" data-col="${col}" data-app="${a.id}">＋ ${COLNAME[col]}</button></div>`;
+  if(tab==='overview')body=appOverview(a,c);
+  else if(tab==='ideas')body=addBtn('ideas')+(c.ideas.length?`<div class="card"><div class="list">${c.ideas.sort(sortIdeas).map(ideaRow).join('')}</div></div>`:emptyBox('Noch keine Ideen'));
+  else if(tab==='tasks')body=addBtn('tasks')+kanban(c.tasks);
+  else if(tab==='bugs')body=addBtn('bugs')+(c.bugs.length?`<div class="card"><div class="list">${c.bugs.sort(sortBugs).map(r=>bugRow(r)).join('')}</div></div>`:emptyBox('Keine Bugs erfasst'));
+  else if(tab==='releases')body=addBtn('releases')+(c.releases.length?`<div class="card"><div class="list">${c.releases.sort(sortRel).map(relRow).join('')}</div></div>`:emptyBox('Noch keine Releases'));
+  else if(tab==='feedback')body=addBtn('feedback')+(c.feedback.length?`<div class="card"><div class="list">${c.feedback.slice().reverse().map(fbRow).join('')}</div></div>`:emptyBox('Noch kein Feedback'));
+  else if(tab==='github')body=ghPanel(a);
+  else if(tab==='docs')body=docsPanel(a);
+  else if(tab==='history')body=historyPanel(a);
+  return`<div class="page-head"><div class="row" style="gap:14px">${avatar(a)}<div><h1>${esc(a.name)}</h1><div class="row" style="gap:6px">${badge('category',a.category,'')}${badge('appStatus',a.status)}${a.currentVersion?`<span class="chip">v${esc(a.currentVersion)}${a.build?' · Build '+esc(a.build):''}</span>`:''}${(a.platforms||[]).map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</div></div></div>
+  <div class="row"><button class="btn sm" data-act="go" data-v="apps">← Alle Apps</button>${splitRepo(a.repo)?`<button class="btn sm" data-act="ghOne" data-id="${a.id}">⇄ GitHub</button>`:''}<button class="btn sm primary" data-act="edit" data-col="apps" data-id="${a.id}">Bearbeiten</button></div></div>
+  <div class="tabs">${T.map(([k,l,n])=>`<button class="${tab===k?'active':''}" data-act="tab" data-v="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('')}</div>${body}`},
+ ideas(){
+  const ap=ff('ideas','app',''),st=ff('ideas','st','offen'),so=ff('ideas','sort','rating'),cat=ff('ideas','cat','');
+  let l=live('ideas').filter(i=>byApp(i,ap)&&(!cat||i.category===cat)&&(st==='alle'||(st==='offen'?!['umgesetzt','verworfen'].includes(i.status):i.status===st)));
+  l.sort(so==='new'?(a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''):sortIdeas);
+  const g=l.filter(i=>!i.appId).length;
+  return`<div class="page-head"><div><h1>Ideenpool</h1><p class="muted">${l.length} Ideen · davon ${g} global</p></div><button class="btn primary" data-act="new" data-col="ideas">＋ Idee</button></div>
+  ${filterBar('ideas',[['app','App',appFilterOpts(true),''],['cat','Kategorie',[['','Alle Kategorien'],...E.ideaCat],''],['st','Status',[['offen','Offene'],['alle','Alle'],...E.ideaStatus],'offen'],['sort','Sortierung',[['rating','Bewertung & Priorität'],['new','Neueste']],'rating']])}
+  ${l.length?`<div class="card"><div class="list">${l.map(ideaRow).join('')}</div></div>`:emptyBox('Keine Ideen','Halte jede Idee fest – global oder für eine bestimmte App.')}`},
+ tasks(){
+  const ap=ff('tasks','app',''),ty=ff('tasks','type','');
+  const l=live('tasks').filter(t=>byApp(t,ap)&&(!ty||t.type===ty));
+  return`<div class="page-head"><div><h1>Aufgaben</h1><p class="muted">Entwicklung, Funktionen und Verbesserungen</p></div><button class="btn primary" data-act="new" data-col="tasks">＋ Aufgabe</button></div>
+  ${filterBar('tasks',[['app','App',appFilterOpts(true),''],['type','Art',[['','Alle Arten'],...E.taskType],'']])}${kanban(l)}`},
+ bugs(){
+  const ap=ff('bugs','app',''),st=ff('bugs','st','offen'),sev=ff('bugs','sev','');
+  const l=live('bugs').filter(b=>byApp(b,ap)&&(!sev||b.severity===sev)&&(st==='alle'||(st==='offen'?BUG_OPEN.includes(b.status):b.status===st))).sort(sortBugs);
+  return`<div class="page-head"><div><h1>Bugs</h1><p class="muted">${l.length} Einträge</p></div><button class="btn primary" data-act="new" data-col="bugs">＋ Bug</button></div>
+  ${filterBar('bugs',[['app','App',appFilterOpts(false),''],['sev','Schweregrad',[['','Alle Schweregrade'],...E.severity],''],['st','Status',[['offen','Offene'],['alle','Alle'],...E.bugStatus],'offen']])}
+  ${l.length?`<div class="card"><div class="list">${l.map(r=>bugRow(r)).join('')}</div></div>`:emptyBox('Keine Bugs','Für diesen Filter ist nichts offen.')}`},
+ releases(){
+  const ap=ff('releases','app','');const l=live('releases').filter(r=>byApp(r,ap));
+  const open=l.filter(r=>REL_OPEN.includes(r.status)).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const done=l.filter(r=>!REL_OPEN.includes(r.status)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return`<div class="page-head"><div><h1>Releases</h1><p class="muted">Releaseplan und Versionshistorie</p></div><button class="btn primary" data-act="new" data-col="releases">＋ Release</button></div>
+  ${filterBar('releases',[['app','App',appFilterOpts(false),'']])}
+  <div class="card"><h3>Releaseplan<span class="n">${open.length}</span></h3>${open.length?`<div class="list">${open.map(relRow).join('')}</div>`:emptyBox('Nichts geplant')}</div>
+  <div class="card mt"><h3>Versionshistorie<span class="n">${done.length}</span></h3>${done.length?`<div class="list">${done.map(relRow).join('')}</div>`:emptyBox('Noch keine veröffentlichten Versionen')}</div>`},
+ feedback(){
+  const ap=ff('feedback','app',''),st=ff('feedback','st','offen'),src=ff('feedback','src','');
+  const l=live('feedback').filter(f=>byApp(f,ap)&&(!src||f.source===src)&&(st==='alle'||(st==='offen'?['neu','gesichtet'].includes(f.status):f.status===st))).reverse();
+  return`<div class="page-head"><div><h1>Feedback</h1><p class="muted">Nutzer-, Tester- und internes Feedback</p></div><button class="btn primary" data-act="new" data-col="feedback">＋ Feedback</button></div>
+  ${filterBar('feedback',[['app','App',appFilterOpts(true),''],['src','Quelle',[['','Alle Quellen'],...E.fbSource],''],['st','Status',[['offen','Offene'],['alle','Alle'],...E.fbStatus],'offen']])}
+  ${l.length?`<div class="card"><div class="list">${l.map(fbRow).join('')}</div></div>`:emptyBox('Kein Feedback','Feedback lässt sich mit einem Klick in Bugs, Aufgaben oder Ideen umwandeln.')}`},
+ activity(){const ap=ff('activity','app','');const l=db.activity.filter(x=>!ap||x.appId===ap).slice(0,300);
+  return`<div class="page-head"><div><h1>Aktivitäten</h1><p class="muted">Änderungen und Historie aller Geräte</p></div></div>${filterBar('activity',[['app','App',appFilterOpts(false),'']])}<div class="card">${actList(l)}</div>`},
+ integrations(){return integrationsView()},
+ settings(){return settingsView()},
+ help(){return helpView()},
+ search(){const q=state.q.trim().toLowerCase();if(!q)return emptyBox('Suchbegriff eingeben');
+  const hit=(o,ks)=>ks.some(k=>String(o[k]||'').toLowerCase().includes(q));
+  const res=[['apps',live('apps').filter(a=>hit(a,['name','description','tech','repo','notes','docs'])),a=>appCard(a)],['ideas',live('ideas').filter(i=>hit(i,['title','text'])),ideaRow],['tasks',live('tasks').filter(t=>hit(t,['title','text'])),taskRow],['bugs',live('bugs').filter(b=>hit(b,['title','text'])),r=>bugRow(r)],['releases',live('releases').filter(r=>hit(r,['version','name','changelog'])),relRow],['feedback',live('feedback').filter(f=>hit(f,['text','author'])),fbRow]];
+  const n=res.reduce((s,r)=>s+r[1].length,0);
+  return`<div class="page-head"><div><h1>Suche</h1><p class="muted">${n} Treffer für „${esc(state.q)}“</p></div></div>${res.filter(r=>r[1].length).map(([c,l,fn])=>`<div class="card mt"><h3>${PLURAL[c]}<span class="n">${l.length}</span></h3>${c==='apps'?`<div class="apps-grid">${l.map(fn).join('')}</div>`:`<div class="list">${l.map(fn).join('')}</div>`}</div>`).join('')||emptyBox('Nichts gefunden')}`}
+};
+
+/* ============ Bausteine ============ */
+const sortIdeas=(a,b)=>(b.rating||0)-(a.rating||0)||PRIO_ORDER[a.prio]-PRIO_ORDER[b.prio]||(b.createdAt||'').localeCompare(a.createdAt||'');
+const sortBugs=(a,b)=>(BUG_OPEN.includes(a.status)?0:1)-(BUG_OPEN.includes(b.status)?0:1)||SEV_ORDER[a.severity]-SEV_ORDER[b.severity]||PRIO_ORDER[a.prio]-PRIO_ORDER[b.prio]||(b.createdAt||'').localeCompare(a.createdAt||'');
+const sortRel=(a,b)=>(REL_OPEN.includes(a.status)?0:1)-(REL_OPEN.includes(b.status)?0:1)||cmpVer(b.version,a.version);
+function appCard(a){
+ const o={b:live('bugs').filter(x=>x.appId===a.id&&BUG_OPEN.includes(x.status)).length,t:live('tasks').filter(x=>x.appId===a.id&&x.status!=='erledigt').length,i:live('ideas').filter(x=>x.appId===a.id&&!['umgesetzt','verworfen'].includes(x.status)).length};
+ const next=live('releases').filter(r=>r.appId===a.id&&REL_OPEN.includes(r.status)).sort((x,y)=>cmpVer(x.version,y.version))[0];
+ const lc=a.gh&&a.gh.commits&&a.gh.commits[0];
+ return`<div class="card appcard" data-act="openApp" data-id="${a.id}"><div class="head">${avatar(a)}<div style="min-width:0"><b>${esc(a.name)}</b><div class="row" style="gap:5px;margin-top:3px">${badge('appStatus',a.status)}<span class="muted tiny">${esc(L('category',a.category))}</span></div></div></div>
+ ${a.description?`<div class="muted small" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.description)}</div>`:''}
+ <div class="row" style="gap:6px">${a.currentVersion?`<span class="chip">v${esc(a.currentVersion)}</span>`:''}${next?`<span class="chip">nächste: v${esc(next.version)}${next.date?' · '+fmtDate(next.date):''}</span>`:''}${splitRepo(a.repo)?'<span class="chip">GitHub</span>':''}</div>
+ ${a.progress?`<div class="bar" title="${a.progress} %"><i style="width:${a.progress}%"></i></div>`:''}
+ <div class="counts"><span><b>${o.b}</b> Bugs</span><span><b>${o.t}</b> Aufgaben</span><span><b>${o.i}</b> Ideen</span></div>
+ ${lc?`<div class="muted tiny" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⎇ ${esc(lc.msg)} · ${ago(lc.date)}</div>`:''}</div>`}
+function ideaRow(i){return`<div class="item${['umgesetzt','verworfen'].includes(i.status)?' done':''}"><div class="main"><div class="t" data-act="edit" data-col="ideas" data-id="${i.id}">${esc(i.title)}</div>
+ <div class="meta">${appChip(i.appId)}${badge('ideaCat',i.category,'')}${badge('prio',i.prio)}${badge('ideaStatus',i.status,['umgesetzt'].includes(i.status)?'b-done':'')}${stars(i.id,i.rating)}${(i.comments||[]).length?`<span class="muted tiny">💬 ${i.comments.length}</span>`:''}</div>
+ ${i.text?`<div class="desc">${esc(i.text)}</div>`:''}${(i.comments||[]).length?`<div class="comments">${i.comments.slice(-2).map(c=>`<div><small>${fmtDate(c.at)}</small>${esc(c.text)}</div>`).join('')}</div>`:''}</div>
+ <div class="acts"><button class="btn sm" data-act="comment" data-id="${i.id}">Kommentar</button>${i.taskId&&get('tasks',i.taskId)?'<span class="chip">→ Aufgabe</span>':`<button class="btn sm" data-act="ideaToTask" data-id="${i.id}">→ Aufgabe</button>`}</div></div>`}
+function taskRow(t){return`<div class="item${t.status==='erledigt'?' done':''}"><div class="main"><div class="t" data-act="edit" data-col="tasks" data-id="${t.id}">${esc(t.title)}</div><div class="meta">${appChip(t.appId)}${badge('taskType',t.type,'')}${badge('prio',t.prio)}${badge('taskStatus',t.status,t.status==='erledigt'?'b-done':'b-open')}</div></div></div>`}
+function kanban(list){
+ return`<div class="kanban">${E.taskStatus.map(([s,l])=>{let col=list.filter(t=>t.status===s);col.sort((a,b)=>PRIO_ORDER[a.prio]-PRIO_ORDER[b.prio]||(a.due||'9').localeCompare(b.due||'9'));const more=s==='erledigt'&&col.length>15;if(s==='erledigt')col.sort((a,b)=>(b.doneAt||b.updatedAt||'').localeCompare(a.doneAt||a.updatedAt||''));
+  return`<div class="kcol"><h3>${l}<span class="n">${col.length}</span></h3>${(more?col.slice(0,15):col).map(t=>{const r=get('releases',t.releaseId);return`<div class="kcard"><div class="t" data-act="edit" data-col="tasks" data-id="${t.id}">${esc(t.title)}</div><div class="meta">${appChip(t.appId)}${badge('taskType',t.type,'')}${t.prio==='hoch'?badge('prio','hoch'):''}${r?`<span class="chip">v${esc(r.version)}</span>`:''}${t.due?`<span class="muted tiny">bis ${fmtDate(t.due)}</span>`:''}${t.url?`<a class="chip" href="${esc(t.url)}" target="_blank" rel="noopener">GitHub</a>`:''}</div>
+  <div class="acts">${s!=='offen'?`<button class="btn sm ghost" data-act="taskMove" data-id="${t.id}" data-v="-1" title="Zurück">◀</button>`:''}${s!=='erledigt'?`<button class="btn sm" data-act="taskMove" data-id="${t.id}" data-v="1">${s==='offen'?'Starten ▶':'Erledigt ✓'}</button>`:''}</div></div>`}).join('')||'<div class="muted small" style="text-align:center;padding:14px">–</div>'}${more?`<div class="muted tiny" style="text-align:center">+ ${col.length-15} weitere</div>`:''}</div>`}).join('')}</div>`}
+function bugRow(b,compact){const r=get('releases',b.releaseId);return`<div class="item${BUG_OPEN.includes(b.status)?'':' done'}"><div class="main"><div class="t" data-act="edit" data-col="bugs" data-id="${b.id}">${esc(b.title)}</div>
+ <div class="meta">${appChip(b.appId)}${badge('severity',b.severity)}${badge('bugStatus',b.status,BUG_OPEN.includes(b.status)?'b-open':'b-done')}${r?`<span class="chip">→ v${esc(r.version)}</span>`:''}${b.url?`<a class="chip" href="${esc(b.url)}" target="_blank" rel="noopener">GitHub</a>`:''}<span class="muted tiny">${fmtDate(b.createdAt)}</span></div>
+ ${!compact&&b.text?`<div class="desc">${esc(b.text)}</div>`:''}</div>${compact?'':`<div class="acts"><select data-chg="bugStatus" data-id="${b.id}" style="width:auto;padding:5px 8px;font-size:13px">${opts(E.bugStatus,b.status)}</select></div>`}</div>`}
+function relRow(r){
+ const linked=[...live('tasks').filter(t=>t.releaseId===r.id),...live('bugs').filter(b=>b.releaseId===r.id)];const done=linked.filter(x=>['erledigt','behoben','geschlossen'].includes(x.status)).length;
+ const isOpen=REL_OPEN.includes(r.status);
+ return`<div class="item"><div class="main"><div class="t" data-act="edit" data-col="releases" data-id="${r.id}">${esc(appName(r.appId))} v${esc(r.version)}${r.name?` <span class="muted" style="font-weight:500">– ${esc(r.name)}</span>`:''}</div>
+ <div class="meta">${badge('relStatus',r.status,r.status==='veroeffentlicht'?'b-done':isOpen?'b-open':'')}${badge('channel',r.channel,'')}${r.date?`<span class="chip">${isOpen?'📅 ':''}${fmtDate(r.date)}</span>`:''}${r.build?`<span class="chip">Build ${esc(r.build)}</span>`:''}${r.source==='github'?'<span class="badge b-gh">GitHub</span>':''}${linked.length?`<span class="muted tiny">${done}/${linked.length} erledigt</span>`:''}</div>
+ ${linked.length?`<div class="bar mt8" style="max-width:280px"><i style="width:${done/linked.length*100}%"></i></div>`:''}
+ ${r.changelog?`<details class="mt8"><summary class="small muted" style="cursor:pointer">Changelog</summary><div class="pre">${linkify(r.changelog)}</div></details>`:''}</div>
+ <div class="acts">${isOpen?`<button class="btn sm" data-act="relChangelog" data-id="${r.id}" title="Changelog aus erledigten Aufgaben und Bugs erzeugen">Changelog</button><button class="btn sm" data-act="relPublish" data-id="${r.id}">Veröffentlicht ✓</button>`:''}${r.url?`<a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">GitHub</a>`:''}</div></div>`}
+function fbRow(f){return`<div class="item${['uebernommen','archiviert'].includes(f.status)?' done':''}"><div class="main"><div class="t" data-act="edit" data-col="feedback" data-id="${f.id}" style="font-weight:500;white-space:pre-wrap">${esc(String(f.text).slice(0,280))}${String(f.text).length>280?' …':''}</div>
+ <div class="meta">${appChip(f.appId)}${badge('fbSource',f.source,'')}${f.rating?stars(f.id,f.rating,'feedback'):''}${badge('fbStatus',f.status,f.status==='neu'?'b-open':'')}${f.author?`<span class="muted tiny">${esc(f.author)}</span>`:''}<span class="muted tiny">${fmtDate(f.createdAt)}</span>${f.linked?`<span class="chip">→ ${esc(COLNAME[f.linked.col])}</span>`:''}</div></div>
+ <div class="acts">${f.status!=='uebernommen'?`<button class="btn sm" data-act="fbConvert" data-id="${f.id}" data-v="bugs">→ Bug</button><button class="btn sm" data-act="fbConvert" data-id="${f.id}" data-v="tasks">→ Aufgabe</button><button class="btn sm" data-act="fbConvert" data-id="${f.id}" data-v="ideas">→ Idee</button>`:''}</div></div>`}
+function actList(l){if(!l.length)return emptyBox('Noch keine Aktivitäten');const ic={commit:'⎇',release:'⬆',bugs:'⚑',tasks:'☑',ideas:'✦',feedback:'✉',apps:'▦',info:'•',releases:'⬆'};
+ return`<div class="list">${l.map(x=>`<div class="item"><span style="width:20px;text-align:center" class="muted">${ic[x.type]||'•'}</span><div class="main"><div class="small">${esc(x.text)}</div><div class="muted tiny">${new Date(x.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}${x.dev?' · '+esc(x.dev):''}${x.appId&&state.view!=='app'?' · '+esc(appName(x.appId)):''}</div></div></div>`).join('')}</div>`}
+function appOverview(a,c){
+ const idx=E.appStatus.findIndex(x=>x[0]===a.status);const main=E.appStatus.slice(0,6);
+ const next=c.releases.filter(r=>REL_OPEN.includes(r.status)).sort((x,y)=>cmpVer(x.version,y.version));
+ const lastRel=c.releases.filter(r=>r.status==='veroeffentlicht').sort((x,y)=>cmpVer(y.version,x.version))[0];
+ const tOpen=c.tasks.filter(t=>t.status!=='erledigt').length,tDone=c.tasks.length-tOpen;
+ return`<div class="grid g2"><div class="card"><h3>Entwicklungsstand</h3>
+  ${['pausiert','eingestellt'].includes(a.status)?`<div class="note warn" style="margin-bottom:10px">Projekt ist ${esc(L('appStatus',a.status).toLowerCase())}.</div>`:''}
+  <div class="pipeline">${main.map(([s,l],i)=>`<span class="${s===a.status?'on':i<idx&&idx<6?'past':''}">${l}</span>`).join('')}</div>
+  <div class="row mt" style="justify-content:space-between"><span class="small muted">Fortschritt</span><b>${a.progress||0} %</b></div><div class="bar mt8"><i style="width:${a.progress||0}%"></i></div>
+  <dl class="kv mt"><dt>Aktuelle Version</dt><dd>${a.currentVersion?'v'+esc(a.currentVersion)+(a.build?' (Build '+esc(a.build)+')':''):'–'}${a.gh&&a.gh.version&&a.autoVersion!==false?` <span class="muted tiny">aus ${esc(a.gh.version.file)}</span>`:''}</dd>
+  <dt>Letztes Release</dt><dd>${lastRel?'v'+esc(lastRel.version)+(lastRel.date?' am '+fmtDate(lastRel.date):''):'–'}</dd>
+  <dt>Nächstes Release</dt><dd>${next[0]?`v${esc(next[0].version)}${next[0].date?' · '+fmtDate(next[0].date):''}${next[0].name?' – '+esc(next[0].name):''}`:'–'}</dd>
+  <dt>Aufgaben</dt><dd>${tOpen} offen · ${tDone} erledigt</dd><dt>Offene Bugs</dt><dd>${c.bugs.filter(b=>BUG_OPEN.includes(b.status)).length}${c.bugs.some(b=>b.severity==='kritisch'&&BUG_OPEN.includes(b.status))?' <span class="badge b-kritisch">kritisch</span>':''}</dd></dl></div>
+ <div class="card"><h3>Stammdaten</h3><dl class="kv"><dt>Kategorie</dt><dd>${esc(L('category',a.category))}</dd><dt>Plattformen</dt><dd>${esc((a.platforms||[]).join(', ')||'–')}</dd><dt>Zielgruppe</dt><dd>${esc(a.targetGroup||'–')}</dd><dt>Technologien</dt><dd>${esc(a.tech||'–')}</dd><dt>Repository</dt><dd>${splitRepo(a.repo)?`<a href="https://github.com/${esc(splitRepo(a.repo).full)}" target="_blank" rel="noopener">${esc(a.repo)}</a>`:'–'}</dd>${a.store?`<dt>Store-ID</dt><dd>${esc(a.store)}</dd>`:''}<dt>Angelegt</dt><dd>${fmtDate(a.createdAt)}</dd></dl>
+  ${a.description?`<p class="small" style="margin:12px 0 0;white-space:pre-wrap">${linkify(a.description)}</p>`:''}${a.notes?`<div class="note mt" style="white-space:pre-wrap">${linkify(a.notes)}</div>`:''}</div></div>
+ <div class="card mt"><h3>Roadmap<span class="n">${next.length}</span></h3>${next.length?next.map(r=>{const items=[...live('tasks').filter(t=>t.releaseId===r.id),...live('bugs').filter(b=>b.releaseId===r.id)];return`<div style="margin-bottom:14px"><div class="row"><b data-act="edit" data-col="releases" data-id="${r.id}" style="cursor:pointer">v${esc(r.version)}</b>${r.name?`<span class="muted">${esc(r.name)}</span>`:''}${badge('relStatus',r.status,'b-open')}${r.date?`<span class="chip">📅 ${fmtDate(r.date)}</span>`:''}</div>${items.length?`<div class="list" style="margin-left:6px">${items.map(x=>`<div class="small" style="padding:3px 0">${['erledigt','behoben','geschlossen'].includes(x.status)?'✅':'⬜'} ${esc(x.title)} <span class="muted tiny">${x.severity?'Bug':'Aufgabe'}</span></div>`).join('')}</div>`:'<div class="muted small">Noch keine Aufgaben zugeordnet.</div>'}</div>`}).join(''):emptyBox('Keine geplanten Releases','Plane das nächste Release und ordne Aufgaben und Bugs zu.')}
+  <button class="btn sm" data-act="new" data-col="releases" data-app="${a.id}">＋ Release planen</button></div>`}
+function ghPanel(a){
+ const R=splitRepo(a.repo);if(!R)return`<div class="card">${emptyBox('Kein Repository verknüpft','Trage unter „Bearbeiten“ das Repository ein (Besitzer/Repo).')}<div class="row" style="justify-content:center"><button class="btn primary" data-act="edit" data-col="apps" data-id="${a.id}">Repository eintragen</button></div></div>`;
+ const g=a.gh,err=meta.ghErr&&meta.ghErr[a.id];
+ return`${err?`<div class="note err" style="margin-bottom:12px">Letzter Abruf fehlgeschlagen: ${esc(err)}</div>`:''}
+ <div class="grid g2"><div class="card"><h3>Repository</h3>${g?`<dl class="kv"><dt>Repo</dt><dd><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.full)}</a> ${g.private?'<span class="chip">privat</span>':''}</dd><dt>Branch</dt><dd>${esc(g.branch)}</dd><dt>Letzter Push</dt><dd>${ago(g.pushedAt)}</dd><dt>Version im Code</dt><dd>${g.version?`v${esc(g.version.version)}${g.version.build?' (Build '+esc(g.version.build)+')':''} <span class="muted tiny">${esc(g.version.file)}</span>`:'nicht gefunden'}</dd><dt>Letztes Release</dt><dd>${g.latestRelease?`<a href="${esc(g.latestRelease.url)}" target="_blank" rel="noopener">${esc(g.latestRelease.tag)}</a> · ${fmtDate(g.latestRelease.date)}`:'–'}</dd><dt>Tags</dt><dd>${esc((g.tags||[]).slice(0,6).join(', ')||'–')}</dd><dt>Offene Issues</dt><dd>${g.openIssues}${a.syncIssues?' <span class="muted tiny">(werden übernommen)</span>':''}</dd><dt>Offene Pull Requests</dt><dd>${g.openPRs}</dd></dl>`:emptyBox('Noch nicht abgerufen')}
+  <div class="row mt"><button class="btn sm primary" data-act="ghOne" data-id="${a.id}">⇄ Jetzt abrufen</button><span class="muted tiny">${meta.ghLast&&meta.ghLast[a.id]?'abgerufen '+ago(meta.ghLast[a.id]):''}</span></div></div>
+ <div class="card"><h3>Commits<span class="n">${g?g.commits.length:0}</span></h3>${g&&g.commits.length?g.commits.map(c=>`<div class="commit"><code>${esc(c.sha)}</code><a class="m" href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none" title="${esc(c.msg)}">${esc(c.msg)}</a><span class="muted tiny">${ago(c.date)}</span></div>`).join(''):emptyBox('Keine Commits')}</div></div>`}
+function docsPanel(a){return`<div class="grid g2"><div class="card"><h3>Links & Dateien</h3>${(a.links||[]).length?`<div class="list">${a.links.map(l=>`<div class="item"><span>🔗</span><div class="main"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a><div class="muted tiny" style="word-break:break-all">${esc(l.url)}</div></div></div>`).join('')}</div>`:emptyBox('Keine Links','GDD, Screenshots-Ordner, Play Console, Datenschutz-Seite …')}</div>
+ <div class="card"><h3>Notizen & Dokumentation</h3>${a.docs?`<div style="white-space:pre-wrap;font-size:14px">${linkify(a.docs)}</div>`:emptyBox('Noch keine Dokumentation')}</div></div>
+ <div class="row mt"><button class="btn primary" data-act="edit" data-col="apps" data-id="${a.id}">Dokumentation bearbeiten</button></div>`}
+function historyPanel(a){return`<div class="card">${actList(db.activity.filter(x=>x.appId===a.id).slice(0,200))}</div>`}
+
+/* ============ Integrationen & Einstellungen ============ */
+let repoList=null;
+function integrationsView(){
+ const d=splitRepo(cfg.dataRepo);const ok=hasSync();
+ return`<div class="page-head"><div><h1>Integrationen</h1><p class="muted">GitHub-Synchronisation zwischen deinen Geräten und mit deinen Projekt-Repos</p></div></div>
+ <div class="card"><h2>Status</h2><dl class="kv"><dt>Daten-Sync</dt><dd>${ok?(meta.syncError?`<span style="color:var(--danger)">Fehler: ${esc(meta.syncError)}</span>`:'aktiv'+(meta.lastSync?' · zuletzt '+ago(meta.lastSync):'')):'nicht eingerichtet – Daten liegen nur auf diesem Gerät'}</dd>
+ <dt>Projekt-Abgleich</dt><dd>${meta.lastGhSync?'zuletzt '+ago(meta.lastGhSync):'noch nie'} · ${live('apps').filter(a=>splitRepo(a.repo)).length} verknüpfte Repos · automatisch alle ${cfg.ghInterval} Min.</dd>
+ <dt>API-Kontingent</dt><dd>${meta.rate!=null?meta.rate+' Anfragen übrig (pro Stunde 5000)':'–'}</dd><dt>Dieses Gerät</dt><dd>${esc(cfg.device)}</dd></dl>
+ <div class="row mt"><button class="btn primary" data-act="syncNow"${ok?'':' disabled'}>Jetzt synchronisieren</button><button class="btn" data-act="ghAll">⇄ Alle Projekt-Repos abrufen</button></div>
+ ${Object.entries(meta.ghErr||{}).filter(([id,e])=>e&&get('apps',id)).map(([id,e])=>`<div class="note err mt8"><b>${esc(appName(id))}:</b> ${esc(e)}</div>`).join('')}</div>
+
+ <div class="card mt"><h2>1 · GitHub-Konten</h2><p class="muted small" style="margin-top:-6px">Für jedes GitHub-Konto (z. B. <b>Benlukan</b> und <b>DavidDigital-de</b>) einen Token hinterlegen. DevWerk nimmt automatisch den Token, dessen Besitzer zum Repo passt. Tokens bleiben nur auf diesem Gerät und werden nicht synchronisiert.</p>
+ ${cfg.accounts.length?`<div class="list">${cfg.accounts.map((a,i)=>`<div class="item"><span>👤</span><div class="main"><b>${esc(a.owner)}</b>${a.login&&a.login!==a.owner?` <span class="muted tiny">(angemeldet als ${esc(a.login)})</span>`:''}<div class="muted tiny">Token ${esc(String(a.token).slice(0,7))}…${esc(String(a.token).slice(-4))}</div></div><div class="acts"><button class="btn sm" data-act="acctTest" data-i="${i}">Testen</button><button class="btn sm danger" data-act="acctDel" data-i="${i}">Entfernen</button></div></div>`).join('')}</div>`:'<div class="note warn">Noch kein Konto verbunden.</div>'}
+ <div class="grid g3 mt" style="align-items:end"><div class="field"><label>Konto / Organisation</label><input id="acOwner" placeholder="z. B. DavidDigital-de"></div><div class="field"><label>Token</label><input id="acToken" type="password" placeholder="github_pat_… oder ghp_…" autocomplete="off"></div><button class="btn primary" data-act="acctAdd">Konto hinzufügen</button></div>
+ <details class="mt"><summary class="small" style="cursor:pointer;color:var(--primary)">So erstellst du einen Token</summary><div class="small mt8">
+ <b>Fine-grained Token (empfohlen):</b> GitHub → Settings → Developer settings → Personal access tokens → <i>Fine-grained tokens</i> → Generate new token.<br>
+ · Resource owner: das jeweilige Konto (z. B. DavidDigital-de)<br>· Repository access: <i>All repositories</i> (oder die gewünschten)<br>· Repository permissions: <b>Contents: Read and write</b> (für das Daten-Repo nötig), <b>Issues: Read</b>, <b>Pull requests: Read</b>, <b>Metadata: Read</b><br>· Ablaufdatum: z. B. 1 Jahr – danach neuen Token hier eintragen.<br>
+ <b>Klassischer Token</b> geht auch (Scope <code>repo</code>), dann reicht ein Token für alle Repos, auf die dein Konto Zugriff hat.</div></details></div>
+
+ <div class="card mt"><h2>2 · Daten-Repository</h2><p class="muted small" style="margin-top:-6px">In diesem <b>privaten</b> Repo speichert DevWerk alle Daten als JSON. Lege es einmal auf GitHub an (z. B. <code>DavidDigital-de/devwerk-daten</code>, privat, mit README) und trage es auf jedem Gerät gleich ein.</p>
+ <div class="grid g3"><div class="field"><label>Repository</label><input id="cRepo" value="${esc(cfg.dataRepo)}" placeholder="Besitzer/devwerk-daten"></div><div class="field"><label>Datei</label><input id="cPath" value="${esc(cfg.dataPath)}"></div><div class="field"><label>Branch</label><input id="cBranch" value="${esc(cfg.branch)}"></div>
+ <div class="field"><label>Gerätename</label><input id="cDevice" value="${esc(cfg.device)}"></div><div class="field"><label>Projekt-Abgleich alle … Minuten</label><input id="cInt" type="number" min="5" max="1440" value="${cfg.ghInterval}"></div>
+ <div class="field"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;color:var(--text);font-weight:500"><input id="cAuto" type="checkbox"${cfg.autoSync?' checked':''}> Automatisch synchronisieren</label></div></div>
+ <div class="row mt"><button class="btn primary" data-act="cfgSave">Speichern & verbinden</button>${d&&!acctFor(d.owner)?'<span class="small" style="color:var(--danger)">Kein Token für dieses Konto</span>':''}</div></div>
+
+ <div class="card mt"><h2>3 · Projekt-Repos verknüpfen</h2><p class="muted small" style="margin-top:-6px">Lädt alle Repos deiner Konten. Ordne sie einer App zu oder lege daraus direkt eine neue App an.</p>
+ <button class="btn" data-act="repoLoad">Repos laden</button><div id="repoList" class="mt">${repoList?repoListHtml():''}</div></div>
+
+ <div class="card mt"><h2>Store-Integrationen</h2><div class="note">Geplant für eine spätere Version: <b>Google Play Console</b> (Bewertungen, Veröffentlichungsstatus), danach <b>App Store Connect</b>. Dafür braucht es einen kleinen Vermittlungsdienst (z. B. eine GitHub Action), weil Google diese Daten nicht direkt im Browser herausgibt. Bis dahin kannst du Store-Feedback unter „Feedback“ mit Quelle „Google Play“ erfassen.</div></div>`}
+function repoListHtml(){
+ const apps=live('apps');const linked=new Map(apps.filter(a=>splitRepo(a.repo)).map(a=>[splitRepo(a.repo).full.toLowerCase(),a]));
+ if(!repoList.length)return emptyBox('Keine Repos gefunden');
+ return repoList.map(r=>{const a=linked.get(r.full_name.toLowerCase());return`<div class="repo-row"><div class="n"><b>${esc(r.full_name)}</b> ${r.private?'<span class="chip">privat</span>':''}<div class="muted tiny">${esc(r.description||'')} · Push ${ago(r.pushed_at)}</div></div>
+ ${a?`<span class="chip click" data-act="openApp" data-id="${a.id}">✓ ${esc(a.name)}</span>`:`<select data-chg="repoLink" data-repo="${esc(r.full_name)}"><option value="">Mit App verknüpfen …</option>${apps.filter(x=>!splitRepo(x.repo)).sort((x,y)=>x.name.localeCompare(y.name,'de')).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="btn sm" data-act="repoNew" data-repo="${esc(r.full_name)}">＋ Neue App</button>`}</div>`}).join('')}
+function settingsView(){const n=COLS.map(c=>[c,live(c).length]);
+ return`<div class="page-head"><div><h1>Daten & Einstellungen</h1></div></div>
+ <div class="grid g2"><div class="card"><h2>Datensicherung</h2><p class="muted small">Export als JSON-Datei. Beim Import werden die Daten mit dem aktuellen Stand zusammengeführt (neuere Einträge gewinnen) – es geht nichts verloren.</p>
+  <div class="row"><button class="btn primary" data-act="export">⭳ Backup exportieren</button><label class="btn">⭱ Backup importieren<input type="file" accept=".json,application/json" data-chg="import" class="hidden"></label></div>
+  <dl class="kv mt">${n.map(([c,v])=>`<dt>${PLURAL[c]}</dt><dd>${v}</dd>`).join('')}<dt>Speicherbedarf</dt><dd>${(JSON.stringify(db).length/1024).toFixed(0)} KB</dd></dl></div>
+ <div class="card"><h2>Darstellung & Start</h2><div class="field"><label>Design</label><select data-chg="themeSel">${opts([['','Wie System'],['light','Hell'],['dark','Dunkel']],cfg.theme)}</select></div>
+  <div class="row mt"><button class="btn" data-act="seed">Startbestand laden</button></div><p class="muted small">Lädt die 19 bekannten Projekte. Bereits vorhandene Startbestand-Einträge werden nicht doppelt angelegt.</p>
+  <h2 class="mt">Zurücksetzen</h2><div class="row"><button class="btn danger" data-act="resetLocal">Lokale Daten auf diesem Gerät löschen</button></div><p class="muted small">Löscht nur dieses Gerät (Daten, Tokens, Einstellungen). Das GitHub-Daten-Repo bleibt unverändert.</p></div></div>`}
+function helpView(){return`<div class="page-head"><div><h1>Hilfe</h1><p class="muted">DevWerk v${APP.version} · Build ${APP.build} · ${APP.date}</p></div></div>
+ <div class="grid g2"><div class="card"><h2>Kurzanleitung</h2><ol class="small" style="padding-left:18px;margin:0;line-height:1.7">
+ <li><b>Daten-Repo anlegen:</b> auf GitHub ein privates Repo, z. B. <code>devwerk-daten</code> (mit README).</li>
+ <li><b>Integrationen → GitHub-Konten:</b> Token für jedes Konto eintragen (Benlukan, DavidDigital-de).</li>
+ <li><b>Daten-Repository</b> eintragen und speichern – fertig. Auf dem zweiten Gerät dieselben Schritte; die Daten werden geladen.</li>
+ <li><b>Repos verknüpfen:</b> „Repos laden“ und jedem Projekt sein Repo zuordnen.</li>
+ <li>Ab dann holt DevWerk automatisch Commits, Version (aus <code>pubspec.yaml</code>, <code>package.json</code> oder Unity), Releases und – falls aktiviert – Issues.</li></ol>
+ <h2 class="mt">Wie die Synchronisation funktioniert</h2><p class="small">Jede Änderung wird sofort lokal gespeichert und nach wenigen Sekunden ins Daten-Repo geschrieben. Beim Öffnen, beim Zurückkehren in die App und jede Minute holt DevWerk Änderungen anderer Geräte. Bearbeiten zwei Geräte gleichzeitig, werden die Daten <b>pro Eintrag</b> zusammengeführt – der zuletzt geänderte Eintrag gewinnt. Offline geht nichts verloren, es wird nachgeholt.</p>
+ <h2 class="mt">Tipps</h2><ul class="small" style="padding-left:18px;margin:0;line-height:1.7"><li><b>Releases:</b> Plane eine Version, ordne Aufgaben und Bugs zu und lass dir mit „Changelog“ den Text erzeugen. Erstellst du auf GitHub ein Release mit gleicher Versionsnummer, wird das geplante Release automatisch als veröffentlicht markiert.</li><li><b>Issues:</b> In der App „GitHub-Issues übernehmen“ aktivieren. Issues mit Label <code>bug</code> werden Bugs, alle anderen Aufgaben. Geschlossene Issues werden automatisch erledigt.</li><li><b>Feedback</b> lässt sich per Klick in Bug, Aufgabe oder Idee umwandeln.</li><li><b>Installieren:</b> im Browser-Menü „Zum Startbildschirm hinzufügen“ bzw. „App installieren“.</li></ul></div>
+ <div class="card"><h2>Changelog</h2><b>v1.0.0 · Build 1 · 10.12.2026</b><ul class="small" style="padding-left:18px;line-height:1.7"><li>Erste Version von DevWerk (Nachfolger-Konzept von WissensWerk Team, ohne eigenen Server)</li><li>Dashboard mit Kennzahlen, Portfolio, Releases, Bugs, Commits und Feedback</li><li>Projektakte je App: Übersicht, Roadmap, Ideen, Aufgaben, Bugs, Releases, Feedback, GitHub, Dokumentation, Verlauf</li><li>Ideenpool global und je App mit Bewertung, Kommentaren und Umwandlung in Aufgaben</li><li>Aufgaben als Kanban, Bugs mit Schweregrad und Releasezuordnung</li><li>Releaseplanung, Versionshistorie und Changelog-Generator</li><li>Feedback mit Umwandlung in Bug, Aufgabe oder Idee</li><li>Synchronisation zwischen Geräten über ein privates GitHub-Repo, Zusammenführung pro Eintrag</li><li>GitHub-Abgleich: Commits, Version aus dem Code, Releases, Tags, Pull Requests, optional Issues</li><li>Mehrere GitHub-Konten, Repos laden und verknüpfen</li><li>Startbestand mit 19 Projekten, Backup-Export/-Import, Hell/Dunkel, installierbar als App (PWA), offline nutzbar</li></ul>
+ <h2 class="mt">Datenschutz</h2><p class="small">DevWerk hat kein eigenes Backend, kein Tracking und keine Werbung. Daten liegen im Browser-Speicher deines Geräts und – wenn eingerichtet – in deinem eigenen privaten GitHub-Repository. Verbindungen gehen ausschließlich zu <code>api.github.com</code>.</p></div></div>`}
+
+/* ============ Aktionen ============ */
+const ACT={
+ go:d=>go(d.v),openApp:d=>go('app',d.id),tab:d=>go('app',state.id,d.v),
+ openSide:()=>{$('#side').classList.add('open');$('#backdrop').classList.add('open')},closeSide,
+ theme:()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');cfg.theme=cur==='dark'?'light':'dark';saveCfg();applyTheme()},
+ new:d=>{hideFab();const p={};if(d.app)p.appId=d.app;else if(state.view==='app'&&state.id&&d.col!=='apps')p.appId=state.id;openForm(d.col,null,p)},
+ edit:d=>openForm(d.col,d.id),
+ closeModal,backClose:(d,el,e)=>{if(e.target===el)closeModal()},
+ formSave:saveForm,formDelete:deleteFromForm,confirmOk:()=>{const cb=confirmCb;closeModal();cb&&cb()},
+ formStar:(d,el)=>{const box=el.parentElement;const v=+box.dataset.v===+d.v?0:+d.v;box.dataset.v=v;[...box.children].forEach((s,i)=>s.classList.toggle('on',i<v))},
+ rate:d=>{const o=get(d.col,d.id);if(!o)return;o.rating=o.rating===+d.v?0:+d.v;if(d.col==='ideas'&&o.status==='neu'&&o.rating)o.status='bewertet';upsert(d.col,o);changed()},
+ comment:d=>{const i=get('ideas',d.id);if(!i)return;modal('Kommentar zu „'+i.title+'“',`<div class="full">${(i.comments||[]).length?`<div class="comments" style="margin:0 0 10px">${i.comments.map(c=>`<div><small>${new Date(c.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}${c.dev?' · '+esc(c.dev):''}</small>${esc(c.text)}</div>`).join('')}</div>`:''}<textarea id="cmText" placeholder="Gedanke, Bewertung, Variante …"></textarea></div>`,`<button class="btn" data-act="closeModal">Abbrechen</button><button class="btn primary" data-act="commentSave" data-id="${i.id}">Hinzufügen</button>`);setTimeout(()=>{const t=$('#cmText');if(t)t.focus()},50)},
+ commentSave:d=>{const t=$('#cmText').value.trim();if(!t)return;const i=get('ideas',d.id);i.comments=(i.comments||[]).concat({at:now(),text:t,dev:cfg.device});upsert('ideas',i);closeModal();changed()},
+ ideaToTask:d=>{const i=get('ideas',d.id);if(!i)return;openForm('tasks',null,{appId:i.appId,title:i.title,text:i.text,type:'funktion',prio:i.prio,from:{col:'ideas',id:i.id}},t=>{const x=get('ideas',i.id);if(x){x.status='geplant';x.taskId=t.id;upsert('ideas',x,`Idee in Aufgabe umgewandelt: ${x.title}`)}})},
+ fbConvert:d=>{const f=get('feedback',d.id);if(!f)return;const title=String(f.text).split('\n')[0].slice(0,90);const text=f.text+(f.author?`\n\n– ${f.author} (${L('fbSource',f.source)})`:`\n\n(${L('fbSource',f.source)})`);
+  const p={appId:f.appId,title,text,from:{col:'feedback',id:f.id}};if(d.v==='bugs')p.version=f.version||'';
+  openForm(d.v,null,p,o=>{const x=get('feedback',f.id);if(x){x.status='uebernommen';x.linked={col:d.v,id:o.id};upsert('feedback',x,`Feedback übernommen als ${COLNAME[d.v]}: ${title}`)}})},
+ taskMove:d=>{const t=get('tasks',d.id);const order=E.taskStatus.map(x=>x[0]);const i=Math.max(0,Math.min(2,order.indexOf(t.status)+(+d.v)));t.status=order[i];if(t.status==='erledigt')t.doneAt=today();upsert('tasks',t,`Aufgabe ${L('taskStatus',t.status)}: ${t.title}`);changed()},
+ relPublish:d=>{const r=get('releases',d.id);if(!r)return;r.status='veroeffentlicht';if(!r.date||r.date>today())r.date=today();applyPublished(r);upsert('releases',r,`Release veröffentlicht: ${appName(r.appId)} v${r.version}`);changed();toast('v'+r.version+' als veröffentlicht markiert','ok')},
+ relChangelog:d=>{const r=get('releases',d.id);if(!r)return;const t=live('tasks').filter(x=>x.releaseId===r.id&&x.status==='erledigt'),b=live('bugs').filter(x=>x.releaseId===r.id&&['behoben','geschlossen'].includes(x.status));
+  if(!t.length&&!b.length){toast('Keine erledigten Aufgaben oder Bugs zugeordnet','err');return}
+  const sec=(h,l)=>l.length?`${h}\n${l.map(x=>'- '+x.title).join('\n')}\n`:'';
+  const txt=`v${r.version}${r.build?' (Build '+r.build+')':''}${r.date?' – '+fmtDate(r.date):''}\n\n`+sec('Neu',t.filter(x=>x.type==='funktion'))+sec('Verbessert',t.filter(x=>x.type!=='funktion'))+sec('Behoben',b);
+  r.changelog=txt.trim();upsert('releases',r);changed();toast('Changelog erzeugt','ok');try{navigator.clipboard.writeText(r.changelog)}catch(e){}},
+ syncNow:()=>{syncNow(true)},ghAll:()=>ghSyncAll(true),ghOne:d=>ghSyncAll(true,d.id),
+ seed:()=>loadSeed(),startEmpty:()=>{meta.init=true;saveMeta();render()},
+ acctAdd:async()=>{const owner=$('#acOwner').value.trim(),token=$('#acToken').value.trim();if(!owner||!token){toast('Konto und Token eintragen','err');return}
+  const acct={owner,token};try{const u=await gh('/user',{acct});acct.login=u.login;toast('Verbunden als '+u.login,'ok')}catch(e){toast('Token ungültig: '+e.message,'err');return}
+  cfg.accounts=cfg.accounts.filter(a=>a.owner.toLowerCase()!==owner.toLowerCase()).concat(acct);saveCfg();render();if(hasSync())syncNow()},
+ acctDel:d=>{confirmBox('Konto „'+cfg.accounts[+d.i].owner+'“ von diesem Gerät entfernen?',()=>{cfg.accounts.splice(+d.i,1);saveCfg();render()},'Entfernen')},
+ acctTest:async d=>{const a=cfg.accounts[+d.i];try{const u=await gh('/user',{acct:a});toast(`OK – ${u.login} · ${meta.rate} Anfragen übrig`,'ok')}catch(e){toast(e.message,'err')}},
+ cfgSave:async()=>{const R=splitRepo($('#cRepo').value);cfg.dataRepo=R?R.full:'';cfg.dataPath=$('#cPath').value.trim()||'devwerk-daten.json';cfg.branch=$('#cBranch').value.trim()||'main';cfg.device=$('#cDevice').value.trim()||'Gerät';cfg.ghInterval=Math.max(5,+$('#cInt').value||30);cfg.autoSync=$('#cAuto').checked;saveCfg();
+  if(!hasSync()){toast(cfg.dataRepo?'Bitte zuerst einen Token für '+R.owner+' hinzufügen':'Gespeichert (ohne Daten-Repo nur lokal)');render();return}
+  if(await syncNow(true)){meta.init=true;saveMeta();render()}},
+ repoLoad:async()=>{if(!cfg.accounts.length){toast('Bitte zuerst ein GitHub-Konto verbinden','err');return}const all=new Map();
+  for(const a of cfg.accounts){try{for(let p=1;p<=5;p++){const l=await gh(`/user/repos?per_page=100&page=${p}&sort=pushed&affiliation=owner,collaborator,organization_member`,{acct:a});l.forEach(r=>all.set(r.full_name.toLowerCase(),r));if(l.length<100)break}}catch(e){toast(a.owner+': '+e.message,'err')}}
+  repoList=[...all.values()].sort((a,b)=>(b.pushed_at||'').localeCompare(a.pushed_at||''));$('#repoList').innerHTML=repoListHtml()},
+ repoNew:d=>{const r=(repoList||[]).find(x=>x.full_name===d.repo);openForm('apps',null,{name:r?r.name:d.repo.split('/')[1],repo:d.repo,description:r&&r.description||'',status:'entwicklung'})},
+ export:()=>{const blob=new Blob([JSON.stringify({app:'DevWerk',version:APP.version,exportedAt:now(),data:db},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`DevWerk-Backup_${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup exportiert','ok')},
+ resetLocal:()=>confirmBox('Alle lokalen Daten, Tokens und Einstellungen auf diesem Gerät löschen? Das GitHub-Daten-Repo bleibt erhalten.',()=>{Object.values(K).forEach(k=>localStorage.removeItem(k));load();state.f={};go('dashboard')},'Alles löschen'),
+ fab:()=>{const m=$('#fabmenu');if(!m.classList.contains('hidden')){hideFab();return}m.innerHTML=[['ideas','✦ Idee'],['tasks','☑ Aufgabe'],['bugs','⚑ Bug'],['feedback','✉ Feedback'],['releases','⬆ Release'],['apps','▦ App']].map(([c,l])=>`<button data-act="new" data-col="${c}">${l}</button>`).join('');m.classList.remove('hidden')}
+};
+function hideFab(){$('#fabmenu').classList.add('hidden')}
+const CHG={
+ filter:el=>{const v=el.dataset.view;state.f[v]=Object.assign({},state.f[v],{[el.dataset.k]:el.value});render()},
+ bugStatus:el=>{const b=get('bugs',el.dataset.id);const old=b.status;b.status=el.value;if(['behoben','geschlossen'].includes(b.status)&&!['behoben','geschlossen'].includes(old))b.doneAt=today();upsert('bugs',b,`Bug ${L('bugStatus',b.status)}: ${b.title}`);changed()},
+ formApp:el=>{const r=$('#f_releaseId');if(r)r.innerHTML=relOptsFor(el.value||null,null)},
+ themeSel:el=>{cfg.theme=el.value;saveCfg();applyTheme()},
+ repoLink:el=>{if(!el.value)return;const a=get('apps',el.value);a.repo=el.dataset.repo;upsert('apps',a,`${a.name} mit ${a.repo} verknüpft`);changed();ghSyncAll(false,a.id)},
+ import:el=>{const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);const d=migrate(j.data||j);if(!COLS.some(c=>d[c].length))throw new Error('Keine DevWerk-Daten');db=mergeDb(db,d);log('Backup importiert ('+f.name+')',null,'info');meta.init=true;saveMeta();changed();toast('Backup importiert und zusammengeführt','ok')}catch(e){toast('Import fehlgeschlagen: '+e.message,'err')}};rd.readAsText(f);el.value=''}
+};
+function applyTheme(){if(cfg.theme)document.documentElement.dataset.theme=cfg.theme;else delete document.documentElement.dataset.theme;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#6366f1'}
+
+/* ============ Start ============ */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){if(!e.target.closest('.fab'))hideFab();return}if(b.tagName==='A')return;const f=ACT[b.dataset.act];if(f){if(b.dataset.act!=='backClose')e.stopPropagation();f(b.dataset,b,e)}if(!e.target.closest('.fabmenu,.fab'))hideFab()});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-chg]');if(el&&CHG[el.dataset.chg])CHG[el.dataset.chg](el)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').innerHTML)closeModal();hideFab()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&formCtx)saveForm()});
+let qT;$('#q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{state.q=e.target.value;if(state.q.trim()){if(state.view!=='search'){state.prev=location.hash;state.view='search';history.replaceState(null,'','#/search')}render()}else if(state.view==='search'){location.hash=state.prev&&state.prev!=='#/search'?state.prev:'#/dashboard'}},200)});
+window.addEventListener('popstate',()=>{readHash();render()});
+window.addEventListener('hashchange',()=>{readHash();render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(hasSync())syncNow();ghAutoCheck()}});
+window.addEventListener('online',()=>{if(hasSync())syncNow()});
+window.addEventListener('storage',e=>{if(e.key===K.data){db=migrate(safeParse(K.data));render()}});
+function boot(){load();applyTheme();readHash();if(state.view==='search')state.view='dashboard';render();
+ if(hasSync())syncNow().then(()=>ghAutoCheck());else ghAutoCheck();
+ setInterval(()=>{if(hasSync()&&!document.hidden&&!syncing)syncNow()},60000);
+ setInterval(ghAutoCheck,5*60000);
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+boot();
+</script>
+</body>
+</html>
