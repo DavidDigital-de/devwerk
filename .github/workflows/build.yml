@@ -1,0 +1,145 @@
+name: DevWerk bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: devwerk-build
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: App-Dateien vorbereiten
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Version lesen
+        run: |
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "build=$(node -p "require('./package.json').build")" >> "$GITHUB_OUTPUT"
+      - name: www-Ordner zusammenstellen
+        run: |
+          mkdir -p www/fonts
+          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png apple-touch-icon.png www/
+          cp fonts/*.woff2 www/fonts/ 2>/dev/null || echo "::warning::Ordner fonts fehlt – es wird die Systemschrift verwendet"
+          grep -q "version:'$(node -p "require('./package.json').version")'" www/index.html || echo "::warning::Version in index.html passt nicht zu package.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: www
+          path: www
+
+  android:
+    name: Android-APK
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/download-artifact@v4
+        with:
+          name: www
+          path: www
+      - name: Abhängigkeiten
+        run: npm install --no-audit --no-fund
+      - name: Android-Projekt erzeugen
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#6366f1' --iconBackgroundColorDark '#6366f1' --splashBackgroundColor '#f5f7fb' --splashBackgroundColorDark '#0a0f1e'
+          npx cap sync android
+      - name: Version setzen
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ needs.web.outputs.build }}/; s/versionName \"[^\"]*\"/versionName \"${{ needs.web.outputs.version }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+      - name: APK bauen
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: APK signieren
+        env:
+          KS_B64: ${{ secrets.DEVWERK_KEYSTORE }}
+          KS_PASS: ${{ secrets.DEVWERK_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > devwerk.keystore
+          else
+            echo "::warning::Secrets DEVWERK_KEYSTORE / DEVWERK_KEYSTORE_PASSWORD fehlen – Behelfsschlüssel. Spätere Updates lassen sich dann nicht über diese Version installieren."
+            KS_PASS=devwerk-temp
+            keytool -genkeypair -keystore devwerk.keystore -alias devwerk -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=DevWerk, O=david.digital, C=DE"
+          fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks devwerk.keystore --ks-key-alias devwerk --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out "DevWerk-${{ needs.web.outputs.version }}.apk" aligned.apk
+          "$BT/apksigner" verify "DevWerk-${{ needs.web.outputs.version }}.apk"
+          rm -f devwerk.keystore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: DevWerk-*.apk
+
+  windows:
+    name: Windows-App
+    needs: web
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: www
+          path: desktop/www
+      - name: Version übernehmen
+        working-directory: desktop
+        shell: bash
+        run: node -e "const f='package.json',p=require('./'+f);p.version='${{ needs.web.outputs.version }}';require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
+      - name: Abhängigkeiten
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Installer bauen
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: desktop/dist/DevWerk-Setup-*.exe
+
+  release:
+    name: Release veröffentlichen
+    needs: [web, android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.web.outputs.version }}
+          name: DevWerk v${{ needs.web.outputs.version }} (Build ${{ needs.web.outputs.build }})
+          make_latest: true
+          body: |
+            **DevWerk v${{ needs.web.outputs.version }} · Build ${{ needs.web.outputs.build }}**
+
+            - **Android:** `DevWerk-${{ needs.web.outputs.version }}.apk` aufs Handy laden und installieren
+            - **Windows:** `DevWerk-Setup-${{ needs.web.outputs.version }}.exe` ausführen
+
+            Änderungen: siehe CHANGELOG.md
+          files: |
+            out/android/*.apk
+            out/windows/*.exe

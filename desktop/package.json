@@ -1,0 +1,32 @@
+{
+  "name": "devwerk",
+  "productName": "DevWerk",
+  "version": "1.1.0",
+  "description": "DevWerk – Entwicklungszentrale (david.digital)",
+  "author": "david.digital",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "de.daviddigital.devwerk",
+    "productName": "DevWerk",
+    "files": ["main.js", "icon.png", "www/**/*"],
+    "directories": { "output": "dist" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DevWerk",
+      "artifactName": "DevWerk-Setup-${version}.${ext}"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "de.daviddigital.devwerk",
+  "appName": "DevWerk",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
